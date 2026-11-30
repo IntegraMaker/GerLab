@@ -65,6 +65,15 @@ anotadas na tabela `tentativa_login`.
 
 > Depois de alterar templates, reinicie a aplicação: `docker compose restart app`.
 
+### Criar conta
+
+Em <http://localhost:5000/cadastro> a pessoa escolhe o domínio e digita só a parte do e-mail
+antes do `@`. O domínio define o perfil: `@academico.ifpb.edu.br` → Estudante e
+`@ifpb.edu.br` → Servidor. A conta nasce **não confirmada** e um e-mail entra na fila (o link
+de confirmação chega na Issue #10; até lá a conta nova não consegue entrar). A resposta é
+a mesma para e-mail novo e já cadastrado. O Servidor pode pedir o perfil de Administrador:
+o pedido fica em espera (`AGUARDANDO_CONFIRMACAO`) na tabela `solicitacao_admin`.
+
 ### Notificações (avisos dentro do sistema)
 
 Os avisos ficam na tabela `notificacao` e são criados por `notificar(...)`

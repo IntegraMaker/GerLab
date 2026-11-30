@@ -71,8 +71,7 @@
         <div class="d-flex align-items-center gap-3 text-body-secondary small">
           <hr class="flex-grow-1 my-0"> ou <hr class="flex-grow-1 my-0">
         </div>
-        {# Cadastro: Issue #9 #}
-        <span class="btn btn-outline-gerlab btn-lg fw-bold disabled" aria-disabled="true">Criar conta</span>
+        <a class="btn btn-outline-gerlab btn-lg fw-bold" href="{{ url_for('auth.cadastro') }}">Criar conta</a>
 
         {# Aviso de privacidade: Issue de privacidade (marco M8) #}
         <p class="text-body-secondary text-center small mb-0">Ao entrar você concorda com o aviso de privacidade.</p>

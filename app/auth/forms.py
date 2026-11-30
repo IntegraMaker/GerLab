@@ -1,6 +1,6 @@
 """Formulários do blueprint auth (o Flask-WTF já inclui o token CSRF)."""
 from flask_wtf import FlaskForm
-from wtforms import EmailField, PasswordField
+from wtforms import BooleanField, EmailField, PasswordField, RadioField, StringField
 from wtforms.validators import DataRequired, Length
 
 
@@ -13,3 +13,21 @@ class FormularioEntrar(FlaskForm):
         "Senha",
         validators=[DataRequired("Informe a senha.")],
     )
+
+
+class FormularioCadastro(FlaskForm):
+    """Só recebe os dados: as regras ficam em app/services/cadastro.py.
+
+    Não existe campo de perfil: se alguém enviar um, ele é ignorado (RF-002).
+    """
+    dominio = RadioField(
+        "1. Quem é você?",
+        choices={"academico.ifpb.edu.br": "Estudante", "ifpb.edu.br": "Servidor"},
+        default="ifpb.edu.br",
+        validate_choice=False,   # quem confere é o serviço
+    )
+    nome = StringField("2. Nome completo")
+    prefixo = StringField("3. E-mail institucional")
+    senha = PasswordField("4. Senha")
+    confirmacao = PasswordField("Confirmar senha")
+    solicitar_admin = BooleanField("Solicitar perfil de Administrador")

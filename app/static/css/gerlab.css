@@ -43,3 +43,10 @@
   --bs-btn-disabled-color: var(--gerlab-verde);
   --bs-btn-disabled-border-color: var(--gerlab-verde);
 }
+
+/* Cadastro: mostra só o que vale para o domínio escolhido, sem JavaScript.
+   É só aparência: quem decide o perfil e o pedido é o servidor. */
+.gerlab-cadastro:has([value="academico.ifpb.edu.br"]:checked) .gerlab-so-servidor,
+.gerlab-cadastro:not(:has([value="academico.ifpb.edu.br"]:checked)) .gerlab-so-estudante {
+  display: none !important;
+}

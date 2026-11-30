@@ -5,8 +5,9 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from app.auth import bp
 from app.extensions import db
-from app.auth.forms import FormularioEntrar
+from app.auth.forms import FormularioCadastro, FormularioEntrar
 from app.services.autenticacao import ResultadoLogin, autenticar
+from app.services.cadastro import ErroCadastro, cadastrar
 
 MENSAGENS = {
     # FE1: a mesma frase para e-mail inexistente e para senha errada.
@@ -65,6 +66,42 @@ def entrar():
 
     formulario.senha.data = None   # a senha nunca volta para a página
     return render_template("auth/entrar.html", formulario=formulario, erro=erro)
+
+
+# A mesma frase para e-mail novo e para e-mail já cadastrado (RF-001).
+MSG_CADASTRO_RECEBIDO = (
+    "Cadastro recebido! Enviamos uma mensagem para o seu e-mail institucional."
+)
+
+
+@bp.route("/cadastro", methods=["GET", "POST"])
+def cadastro():
+    """Criar conta (SPEC-02 RF-001 a RF-003, UC01)."""
+    if current_user.is_authenticated:
+        return redirect(url_for("main.inicio"))
+
+    formulario = FormularioCadastro()
+    status = 200
+
+    if formulario.validate_on_submit():
+        try:
+            cadastrar(
+                formulario.nome.data, formulario.prefixo.data, formulario.dominio.data,
+                formulario.senha.data, formulario.confirmacao.data,
+                solicitar_admin=formulario.solicitar_admin.data,
+            )
+        except ErroCadastro as erro:
+            for campo, mensagens in erro.erros.items():
+                formulario[campo].errors = mensagens
+            status = 400
+        else:
+            db.session.commit()   # conta, pedido e e-mail: tudo ou nada
+            flash(MSG_CADASTRO_RECEBIDO, "success")
+            return redirect(url_for("auth.entrar"))
+
+    # As senhas nunca voltam para a página.
+    formulario.senha.data = formulario.confirmacao.data = None
+    return render_template("auth/cadastro.html", formulario=formulario), status
 
 
 @bp.post("/sair")

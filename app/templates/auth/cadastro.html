@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta — GERLab{% endblock %}
+
+{% macro erros(campo) %}
+  {% if campo.errors %}
+    <div id="erro-{{ campo.id }}" class="invalid-feedback d-block">
+      {% for e in campo.errors %}<div>{{ e }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{# Classe e ligações de acessibilidade de um campo, com ou sem erro #}
+{% macro entrada(campo, dica=None, autocomplete=None) %}
+  {% set descricao = [dica, "erro-" ~ campo.id if campo.errors]|select|join(" ") %}
+  {% set extras = {} %}
+  {% if descricao %}{% set _ = extras.update({"aria-describedby": descricao}) %}{% endif %}
+  {% if campo.errors %}{% set _ = extras.update({"aria-invalid": "true"}) %}{% endif %}
+  {{ campo(class="form-control form-control-lg" ~ (" is-invalid" if campo.errors else ""),
+           autocomplete=autocomplete, required=True, **extras) }}
+{% endmacro %}
+
+{% block corpo %}
+<header class="bg-body border-bottom">
+  <div class="container d-flex align-items-center gap-3 py-3">
+    <span class="gerlab-icone"><i class="bi bi-pc-display" aria-hidden="true"></i></span>
+    <div class="fw-bold">GERLab <span class="fw-normal text-body-secondary">· IFSertãoPB</span></div>
+    <a class="ms-auto fw-semibold link-success" href="{{ url_for('auth.entrar') }}">Já tenho conta</a>
+  </div>
+</header>
+
+<main class="container py-4 py-lg-5" style="max-width: 640px">
+  <form method="post" action="{{ url_for('auth.cadastro') }}" novalidate
+        class="card shadow-sm p-4 p-md-5 d-flex flex-column gap-4 gerlab-cadastro">
+    {{ formulario.hidden_tag() }}
+
+    <div>
+      <h1 class="h3 fw-bold mb-1">Criar conta</h1>
+      <p class="text-body-secondary small mb-0">Seu perfil é definido pelo domínio do e-mail. Depois do cadastro, enviaremos uma mensagem para você.</p>
+    </div>
+
+    <fieldset {% if formulario.dominio.errors %}aria-describedby="erro-dominio"{% endif %}>
+      <legend class="form-label fw-semibold small fs-6">1. Quem é você?</legend>
+      <div class="row g-2">
+        {% for opcao in formulario.dominio %}
+          <div class="col-sm-6">
+            <label class="border rounded-3 p-3 d-flex gap-2 h-100" for="{{ opcao.id }}">
+              {{ opcao(class="form-check-input flex-shrink-0") }}
+              <span><span class="d-block fw-semibold">{{ opcao.label.text }}</span>
+                <span class="small text-body-secondary">@{{ opcao.data }}</span></span>
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      {{ erros(formulario.dominio) }}
+    </fieldset>
+
+    <div>
+      {{ formulario.nome.label(class="form-label fw-semibold small") }}
+      {{ entrada(formulario.nome, autocomplete="name") }}
+      {{ erros(formulario.nome) }}
+    </div>
+
+    <div>
+      {{ formulario.prefixo.label(class="form-label fw-semibold small") }}
+      <div class="input-group">
+        {{ entrada(formulario.prefixo, dica="dica-email", autocomplete="off") }}
+        {# O CSS mostra só o domínio escolhido acima, sem JavaScript #}
+        <span class="input-group-text gerlab-so-estudante">@academico.ifpb.edu.br</span>
+        <span class="input-group-text gerlab-so-servidor">@ifpb.edu.br</span>
+      </div>
+      <div id="dica-email" class="form-text">Digite só a parte antes do @.</div>
+      {{ erros(formulario.prefixo) }}
+    </div>
+
+    <div>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          {{ formulario.senha.label(class="form-label fw-semibold small") }}
+          {{ entrada(formulario.senha, dica="regras", autocomplete="new-password") }}
+          {{ erros(formulario.senha) }}
+        </div>
+        <div class="col-sm-6">
+          {{ formulario.confirmacao.label(class="form-label fw-semibold small") }}
+          {{ entrada(formulario.confirmacao, autocomplete="new-password") }}
+          {{ erros(formulario.confirmacao) }}
+        </div>
+      </div>
+      <ul id="regras" class="small text-body-secondary mt-2 mb-0" aria-label="Requisitos da senha">
+        <li>Pelo menos {{ config.SENHA_MIN_CARACTERES }} caracteres</li>
+        <li>Letra e número</li>
+        <li>Diferente da parte do e-mail antes do @</li>
+        <li>As duas senhas iguais</li>
+      </ul>
+    </div>
+
+    <label class="bg-body-tertiary rounded-3 p-3 d-flex gap-2 gerlab-so-servidor" for="{{ formulario.solicitar_admin.id }}">
+      {{ formulario.solicitar_admin(class="form-check-input flex-shrink-0") }}
+      <span><span class="d-block fw-semibold">{{ formulario.solicitar_admin.label.text }}</span>
+        <span class="small text-body-secondary">Só para servidores. Um Administrador vai analisar o pedido; até lá sua conta funciona como Servidor.</span></span>
+    </label>
+
+    <button type="submit" class="btn btn-gerlab btn-lg fw-bold">Criar conta</button>
+
+    {# O link do aviso de privacidade chega na Issue #36 #}
+    <p class="text-body-secondary small mb-0">Usamos seu nome e e-mail para operar os laboratórios e registrar a autoria das ações.</p>
+  </form>
+</main>
+{% endblock %}
