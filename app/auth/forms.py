@@ -15,6 +15,11 @@ class FormularioEntrar(FlaskForm):
     )
 
 
+class FormularioConfirmar(FlaskForm):
+    """Senha do cadastro, pedida na página do link (ALT-002)."""
+    senha = PasswordField("Senha", validators=[DataRequired("Informe a senha.")])
+
+
 class FormularioCadastro(FlaskForm):
     """Só recebe os dados: as regras ficam em app/services/cadastro.py.
 

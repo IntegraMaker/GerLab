@@ -9,3 +9,4 @@ from app.models.tentativa_login import TentativaLogin  # noqa: F401
 from app.models.email_pendente import EmailPendente, EstadoEmail  # noqa: F401
 from app.models.notificacao import Notificacao  # noqa: F401
 from app.models.solicitacao_admin import EstadoSolicitacaoAdmin, SolicitacaoAdmin  # noqa: F401
+from app.models.token import TipoToken, Token  # noqa: F401

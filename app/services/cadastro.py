@@ -13,6 +13,7 @@ from werkzeug.security import generate_password_hash
 from app.domain.senha import problemas_da_senha
 from app.extensions import db
 from app.models import EstadoSolicitacaoAdmin, Perfil, SolicitacaoAdmin, Usuario
+from app.services.confirmacao import enviar_confirmacao
 from app.services.emails import enfileirar_email
 
 # RF-002: o domínio decide o perfil.
@@ -79,13 +80,14 @@ def cadastrar(nome, prefixo, dominio, senha, confirmacao, solicitar_admin=False)
                     usuario=usuario,
                     estado=EstadoSolicitacaoAdmin.AGUARDANDO_CONFIRMACAO,
                 ))
-            _enfileirar_confirmacao(usuario)
+            enviar_confirmacao(usuario)
             return
 
     if existente.confirmado:
         _enfileirar_aviso_de_tentativa(existente)
     else:
-        _enfileirar_confirmacao(existente)
+        # Em menos de 1 minuto do último link, não envia outro (a tela não muda).
+        enviar_confirmacao(existente)
 
 
 def _buscar(email):
@@ -121,19 +123,7 @@ def _validar(nome, prefixo, dominio, senha, confirmacao):
     return erros
 
 
-# Os links destes e-mails chegam com os tokens: confirmação na Issue #10 e
-# recuperação de senha na Issue #11.
-def _enfileirar_confirmacao(usuario):
-    enfileirar_email(
-        usuario.email,
-        "GERLab: confirme sua conta",
-        f"Olá, {usuario.nome}!\n\n"
-        "Recebemos um cadastro no GERLab com este e-mail. A conta ainda "
-        "precisa ser confirmada.\n\n"
-        "Se não foi você, ignore esta mensagem.\n",
-    )
-
-
+# O link de recuperação de senha entra neste e-mail na Issue #11.
 def _enfileirar_aviso_de_tentativa(usuario):
     enfileirar_email(
         usuario.email,

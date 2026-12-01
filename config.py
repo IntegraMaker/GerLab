@@ -34,6 +34,9 @@ class Config:
     IMAGEM_FORMATOS = ("jpg", "jpeg", "png")
     PRIORIDADES = ("Baixa", "Média", "Alta")
 
+    # Endereço do site usado nos links dos e-mails (Issue #10).
+    APP_URL = os.environ.get("APP_URL", "http://localhost:5000")
+
     # E-mails (SPEC-08 RF-021). "log" só escreve no log (desenvolvimento e
     # testes); "smtp" envia de verdade pelo Gmail do projeto (produção).
     EMAIL_TRANSPORTE = os.environ.get("EMAIL_TRANSPORTE", "log")

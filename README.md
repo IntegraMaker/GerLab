@@ -69,10 +69,21 @@ anotadas na tabela `tentativa_login`.
 
 Em <http://localhost:5000/cadastro> a pessoa escolhe o domínio e digita só a parte do e-mail
 antes do `@`. O domínio define o perfil: `@academico.ifpb.edu.br` → Estudante e
-`@ifpb.edu.br` → Servidor. A conta nasce **não confirmada** e um e-mail entra na fila (o link
-de confirmação chega na Issue #10; até lá a conta nova não consegue entrar). A resposta é
+`@ifpb.edu.br` → Servidor. A conta nasce **não confirmada** e um e-mail com o link de confirmação entra na fila. A resposta é
 a mesma para e-mail novo e já cadastrado. O Servidor pode pedir o perfil de Administrador:
 o pedido fica em espera (`AGUARDANDO_CONFIRMACAO`) na tabela `solicitacao_admin`.
+
+### Confirmar a conta
+
+O e-mail traz um link `/confirmar/<código>`, que vale 24 horas (`TOKEN_CONFIRMACAO_HORAS`) e uma
+única vez. A página pede a senha do cadastro; só abrir o link não confirma (ALT-002). Senha errada
+conta no bloqueio do login. Link vencido oferece reenvio, e o login de conta não confirmada (com a
+senha certa) também; no máximo um envio por minuto (`REENVIO_LINK_SEGUNDOS`). O banco guarda só o
+hash do código. O endereço do link vem de `APP_URL`, que em produção deve ser o endereço real.
+Em desenvolvimento, o link aparece em `docker compose logs mailer`.
+
+Ao confirmar, o pedido de Administrador feito no cadastro vira `PENDENTE` e os Administradores
+ativos são avisados.
 
 ### Notificações (avisos dentro do sistema)
 

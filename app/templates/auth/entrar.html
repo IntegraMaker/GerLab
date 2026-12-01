@@ -66,6 +66,11 @@
           </div>
         {% endif %}
 
+        {% if oferecer_reenvio %}
+          {# O botão pertence ao formulário "reenviar", logo abaixo deste #}
+          <button type="submit" form="reenviar" class="btn btn-outline-gerlab fw-bold">Reenviar link</button>
+        {% endif %}
+
         <button type="submit" class="btn btn-gerlab btn-lg fw-bold">Entrar</button>
 
         <div class="d-flex align-items-center gap-3 text-body-secondary small">
@@ -76,6 +81,11 @@
         {# Aviso de privacidade: Issue de privacidade (marco M8) #}
         <p class="text-body-secondary text-center small mb-0">Ao entrar você concorda com o aviso de privacidade.</p>
       </form>
+      {% if oferecer_reenvio %}
+        <form id="reenviar" method="post" action="{{ url_for('auth.reenviar_confirmacao') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+      {% endif %}
     </main>
 
   </div>

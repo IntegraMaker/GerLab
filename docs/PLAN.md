@@ -52,6 +52,10 @@
 | E-mails do cadastro sem link na P-009: o link de confirmação entra na P-010 e o de recuperação, na P-011 | RF-001; RF-004; P-009 | Decisão (aprovada pelo estudante em 2026-11-30, Issue #9) |
 | `SolicitacaoAdmin` ganha o estado `AGUARDANDO_CONFIRMACAO` (antes de PENDENTE); índice único parcial: um pedido em aberto por pessoa; Estudante que forçar a caixa tem a conta criada e o pedido ignorado (o 403 fica na P-012) | RF-003; P-009 | Decisão (aprovada pelo estudante em 2026-11-30, Issue #9) |
 | Tela de cadastro: Servidor marcado por padrão (protótipo); domínio e caixa mudam só com CSS (`:has`), sem JS; lista de requisitos da senha fixa | RF-001; P-009 | Decisão (aprovada pelo estudante em 2026-11-30, Issue #9) |
+| Confirmação com botão e senha do cadastro; senha errada não gasta o link e conta no bloqueio do login; Token ganha `criado_em` | RF-004; ALT-002; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
+| Reenvio só no login (senha certa, conta guardada na sessão) e na página de link vencido, sem digitar e-mail; recadastro em menos de 1 minuto não envia outro e responde igual | RF-004; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
+| Link trocado por um mais novo é marcado como usado; conta desativada não é confirmada; endereço do link vem de `APP_URL` | RF-004; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
+| Pedido de Administrador ativado avisa só Administradores ativos, com aviso sem item até existir a tela da fila | RF-003; RF-020; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |
@@ -189,7 +193,7 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 
 **P-010 — Confirmação de conta** (SPEC-02)
 - Objetivo: modelo `Token`, rota de confirmação, reenvio limitado a 1/min, ativação da solicitação de Administrador após confirmar (com notificação).
-- Testes: (1) token válido confirma e é invalidado; (2) token de 25 h → expirado com oferta de reenvio; (3) segundo reenvio em menos de 1 min → recusado; (4) confirmação com solicitação de Administrador → PENDENTE e Administradores notificados.
+- Testes: (1) token válido + senha certa confirma e é invalidado, e senha errada não confirma (ALT-002); (2) token de 25 h → expirado com oferta de reenvio; (3) segundo reenvio em menos de 1 min → recusado; (4) confirmação com solicitação de Administrador → PENDENTE e Administradores notificados.
 
 **P-011 — Recuperação de senha** (SPEC-02)
 - Testes: (1) e-mail inexistente → mesma mensagem e nenhum e-mail enfileirado; (2) token de 1 h expirado → recusado; (3) redefinição encerra sessões antigas e invalida o token.
