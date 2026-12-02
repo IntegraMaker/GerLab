@@ -14,7 +14,7 @@ from app.domain.senha import problemas_da_senha
 from app.extensions import db
 from app.models import EstadoSolicitacaoAdmin, Perfil, SolicitacaoAdmin, Usuario
 from app.services.confirmacao import enviar_confirmacao
-from app.services.emails import enfileirar_email
+from app.services.recuperacao import enviar_aviso_de_tentativa
 
 # RF-002: o domínio decide o perfil.
 PERFIL_POR_DOMINIO = {
@@ -84,7 +84,8 @@ def cadastrar(nome, prefixo, dominio, senha, confirmacao, solicitar_admin=False)
             return
 
     if existente.confirmado:
-        _enfileirar_aviso_de_tentativa(existente)
+        # Aviso com link de recuperação (Issue #11). Em menos de 1 minuto, não envia.
+        enviar_aviso_de_tentativa(existente)
     else:
         # Em menos de 1 minuto do último link, não envia outro (a tela não muda).
         enviar_confirmacao(existente)
@@ -121,15 +122,3 @@ def _validar(nome, prefixo, dominio, senha, confirmacao):
         erros["confirmacao"] = ["As duas senhas precisam ser iguais."]
 
     return erros
-
-
-# O link de recuperação de senha entra neste e-mail na Issue #11.
-def _enfileirar_aviso_de_tentativa(usuario):
-    enfileirar_email(
-        usuario.email,
-        "GERLab: tentativa de cadastro com seu e-mail",
-        f"Olá, {usuario.nome}!\n\n"
-        "Alguém tentou criar uma conta no GERLab com este e-mail, mas você já "
-        "tem uma conta. Nada foi alterado.\n\n"
-        "Se não foi você, ignore esta mensagem.\n",
-    )

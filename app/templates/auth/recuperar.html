@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Criar senha nova — GERLab{% endblock %}
+
+{% block corpo %}
+<header class="bg-body border-bottom">
+  <div class="container d-flex align-items-center gap-3 py-3">
+    <span class="gerlab-icone"><i class="bi bi-pc-display" aria-hidden="true"></i></span>
+    <div class="fw-bold">GERLab <span class="fw-normal text-body-secondary">· IFSertãoPB</span></div>
+    <a class="ms-auto fw-semibold link-success" href="{{ url_for('auth.entrar') }}">Ir para o login</a>
+  </div>
+</header>
+
+<main class="container py-4 py-lg-5" style="max-width: 520px">
+  {% if situacao == "EXPIRADO" %}
+    <form method="post" action="{{ url_for('auth.reenviar_recuperacao', texto=texto) }}"
+          class="card shadow-sm p-4 p-md-5 d-flex flex-column gap-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h1 class="h3 fw-bold mb-0">Link vencido</h1>
+      <p class="mb-0">O prazo deste link acabou. Podemos enviar outro para o seu e-mail institucional.</p>
+      <button type="submit" class="btn btn-gerlab btn-lg fw-bold">Enviar outro</button>
+    </form>
+
+  {% elif situacao == "INVALIDO" %}
+    <div class="card shadow-sm p-4 p-md-5 d-flex flex-column gap-3">
+      <h1 class="h3 fw-bold mb-0">Link inválido</h1>
+      <p class="mb-0">Este link não existe, já foi usado ou foi trocado por um mais novo. Nada foi alterado.</p>
+      <a class="btn btn-outline-gerlab btn-lg fw-bold" href="{{ url_for('auth.esqueci_senha') }}">Pedir um link novo</a>
+    </div>
+
+  {% else %}
+    <form method="post" action="{{ url_for('auth.recuperar', texto=texto) }}" novalidate
+          class="card shadow-sm p-4 p-md-5 d-flex flex-column gap-3">
+      {{ formulario.hidden_tag() }}
+      <div>
+        <h1 class="h3 fw-bold mb-1">Criar senha nova</h1>
+        <p class="text-body-secondary small mb-0">Ao salvar, você sai do GERLab em todos os aparelhos e entra de novo com a senha nova.</p>
+      </div>
+      {% for campo in [formulario.senha, formulario.confirmacao] %}
+        <div>
+          {{ campo.label(class="form-label fw-semibold small") }}
+          {{ campo(class="form-control form-control-lg" ~ (" is-invalid" if campo.errors else ""),
+                   autocomplete="new-password", required=True) }}
+          {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <ul class="small text-body-secondary mb-0">
+        <li>Pelo menos 8 caracteres</li>
+        <li>Pelo menos uma letra e um número</li>
+        <li>Diferente da parte do e-mail antes do @</li>
+      </ul>
+      <button type="submit" class="btn btn-gerlab btn-lg fw-bold">Salvar senha nova</button>
+    </form>
+  {% endif %}
+</main>
+{% endblock %}

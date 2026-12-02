@@ -85,6 +85,18 @@ Em desenvolvimento, o link aparece em `docker compose logs mailer`.
 Ao confirmar, o pedido de Administrador feito no cadastro vira `PENDENTE` e os Administradores
 ativos são avisados.
 
+### Recuperar a senha
+
+Em "Esqueci minha senha" (no login, ou <http://localhost:5000/esqueci-senha>) a pessoa digita o
+e-mail institucional. A resposta é sempre a mesma, exista ou não a conta. O e-mail traz um link
+`/recuperar/<código>`, que vale 1 hora (`TOKEN_RECUPERACAO_HORAS`) e uma única vez; pedir de novo
+em menos de 1 minuto não envia outro. A senha nova segue a política e é digitada duas vezes.
+Ao salvar, **todas as sessões abertas caem** e a pessoa entra de novo pelo login. Link vencido
+oferece o botão "Enviar outro". Conta desativada não recebe link. Conta ainda não confirmada
+fica confirmada ao redefinir, e um pedido de Administrador feito no cadastro é apagado (ALT-003).
+O aviso de "tentativa de cadastro com seu e-mail" também traz o link de recuperação.
+Em desenvolvimento, o link aparece em `docker compose logs mailer`.
+
 ### Notificações (avisos dentro do sistema)
 
 Os avisos ficam na tabela `notificacao` e são criados por `notificar(...)`

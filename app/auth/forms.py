@@ -36,3 +36,17 @@ class FormularioCadastro(FlaskForm):
     senha = PasswordField("4. Senha")
     confirmacao = PasswordField("Confirmar senha")
     solicitar_admin = BooleanField("Solicitar perfil de Administrador")
+
+
+class FormularioEsqueci(FlaskForm):
+    """Tela "Esqueci minha senha" (UC04): só o e-mail, igual ao do login."""
+    email = EmailField(
+        "E-mail institucional",
+        validators=[DataRequired("Informe o e-mail."), Length(max=254)],
+    )
+
+
+class FormularioRedefinir(FlaskForm):
+    """Senha nova, digitada duas vezes. As regras ficam em app/services/recuperacao.py."""
+    senha = PasswordField("Nova senha")
+    confirmacao = PasswordField("Confirmar nova senha")

@@ -23,7 +23,7 @@ Visitante, Estudante, Servidor, Serviço de E-mail (secundário).
   - A conta nasce **não confirmada**.
 - **RF-002 — Classificação automática:** `@academico` → Estudante; `@ifpb` → Servidor; qualquer campo de perfil enviado é ignorado.
 - **RF-003 — Solicitação de perfil Administrador:** um Servidor pede no cadastro (caixa "Solicitar perfil de Administrador") ou em "Minha conta". Cria solicitação PENDENTE e notifica todos os Administradores; se feita no cadastro, só entra na fila após a confirmação da conta. Estudante → 403. No máximo uma pendente por usuário. Enquanto pendente, o usuário atua como Servidor. Resultado comunicado por e-mail e no sistema.
-- **RF-004 — Confirmação e recuperação:** token de confirmação vale 24 h; de recuperação, 1 h. Tokens de uso único, guardados só como hash; gerar novo invalida o anterior do mesmo tipo. Reenvio no máximo 1 por minuto. A recuperação mostra sempre a mesma mensagem. Redefinir a senha encerra todas as sessões. Token expirado → oferece reenviar; inválido ou usado → erro sem alterar a conta. Abrir o link de confirmação não confirma sozinho: a página pede a senha do cadastro e um botão envia a confirmação. *[ALT-002]*
+- **RF-004 — Confirmação e recuperação:** token de confirmação vale 24 h; de recuperação, 1 h. Tokens de uso único, guardados só como hash; gerar novo invalida o anterior do mesmo tipo. Reenvio no máximo 1 por minuto. A recuperação mostra sempre a mesma mensagem. Redefinir a senha encerra todas as sessões. Token expirado → oferece reenviar; inválido ou usado → erro sem alterar a conta. Abrir o link de confirmação não confirma sozinho: a página pede a senha do cadastro e um botão envia a confirmação. *[ALT-002]* Conta não confirmada também pode recuperar a senha: ao redefinir, a conta fica confirmada e um pedido de Administrador feito no cadastro (ainda não confirmado) é apagado; conta desativada não recebe o link. *[ALT-003]*
 - **RF-026 — Encerrar sessão:** a sessão é invalidada no servidor.
 - **RF-027 — Alterar a própria senha:** exige senha atual; nova senha na política, digitada duas vezes; as outras sessões são encerradas.
 
@@ -76,5 +76,5 @@ Visitante, Estudante, Servidor, Serviço de E-mail (secundário).
 ## 9. Dependências, dúvidas e pendências
 
 - Depende de: SPEC-01 (auditoria, autorização), SPEC-08 (fila de e-mails e notificações).
-- Pendência (Issue #11): recuperação de senha de conta ainda não confirmada. *[ALT-002]*
+- ~~Pendência (Issue #11): recuperação de senha de conta ainda não confirmada.~~ Resolvida pela ALT-003.
 - Pendência: senha de app da conta Gmail do projeto (configurada só no `.env`).

@@ -65,3 +65,34 @@ UC02 (fonte): abrir o link confirmava a conta. SPEC-02 §5: Token sem `criado_em
 
 ### Validação
 Testes automatizados da Issue #10 (suíte com 263 testes aprovados em 2026-12-01). Teste manual da confirmação no navegador: não realizado (opção do estudante).
+
+## ALT-003 — Recuperação de senha confirma conta ainda não confirmada
+- Data: 2026-12-02
+- Solicitante: proposta do agente durante a Issue #11 (pendência aberta pela ALT-002)
+- Aprovador: estudante responsável pelo GERLab
+- Status: Implementada
+
+### Solicitação original
+Não houve pedido externo. A ALT-002 deixou para a #11 decidir como a recuperação trata conta não confirmada. O estudante escolheu a opção "Troca e confirma".
+
+### Justificativa
+- Se um impostor cadastra o e-mail de outra pessoa com uma senha que só ele conhece, a dona do e-mail não consegue confirmar a conta (ALT-002) nem cadastrar de novo (o recadastro não troca a senha, decisão da Issue #9).
+- O link de recuperação chega só na caixa de entrada da dona do e-mail. Quem consegue usá-lo prova que é a dona, como no link de confirmação.
+
+### Comportamento anterior
+SPEC-02 RF-004 não dizia o que acontece ao pedir recuperação de conta não confirmada (pendência na §9).
+
+### Decisão aprovada
+- Conta não confirmada também recebe o link de recuperação. Ao criar a senha nova, a conta fica confirmada.
+- Nesse caso, um pedido de perfil Administrador feito no cadastro (ainda `AGUARDANDO_CONFIRMACAO`, talvez feito pelo impostor) é apagado e não entra na fila. A dona da conta pode pedir depois em "Minha conta" (P-012).
+- Conta desativada não recebe o link.
+
+### Impactos
+- SPECs: SPEC-02 RF-004 e §9. INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança de stack.
+- Dados e permissões: sem campo novo; permissões sem mudança.
+- Issues e cards: #11 (P-011).
+- Testes: teste novo na #11 (conta não confirmada: redefinir confirma e apaga o pedido de Administrador em espera).
+
+### Validação
+Testes automatizados da Issue #11 (suíte com 299 testes aprovados em 2026-12-02). Fluxo completo conferido pelo agente no servidor de desenvolvimento, simulando o navegador com `curl` e uma conta descartável (apagada depois). O estudante testou no navegador só o aviso de tentativa de cadastro.

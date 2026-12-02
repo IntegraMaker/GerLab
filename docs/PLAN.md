@@ -56,6 +56,10 @@
 | Reenvio só no login (senha certa, conta guardada na sessão) e na página de link vencido, sem digitar e-mail; recadastro em menos de 1 minuto não envia outro e responde igual | RF-004; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
 | Link trocado por um mais novo é marcado como usado; conta desativada não é confirmada; endereço do link vem de `APP_URL` | RF-004; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
 | Pedido de Administrador ativado avisa só Administradores ativos, com aviso sem item até existir a tela da fila | RF-003; RF-020; P-010 | Decisão (aprovada pelo estudante em 2026-12-01, Issue #10) |
+| Recuperação de conta não confirmada: redefinir a senha confirma a conta e apaga o pedido de Administrador em espera | RF-004; ALT-003; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
+| Recuperação: conta desativada não recebe link; pedir de novo em menos de 1 minuto não envia outro; mesma frase sempre; campo de e-mail completo (como no login); nova senha na política, digitada duas vezes | RF-004; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
+| Link de recuperação vencido: botão "Enviar outro" sem digitar e-mail (como na P-010); depois de redefinir, a pessoa vai para o login (sem entrar automaticamente) | RF-004; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
+| Redefinir a senha não libera o bloqueio de login (5 erros em 15 minutos): ele acaba no prazo normal | RF-004; RNF-004; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |
@@ -196,7 +200,7 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 - Testes: (1) token válido + senha certa confirma e é invalidado, e senha errada não confirma (ALT-002); (2) token de 25 h → expirado com oferta de reenvio; (3) segundo reenvio em menos de 1 min → recusado; (4) confirmação com solicitação de Administrador → PENDENTE e Administradores notificados.
 
 **P-011 — Recuperação de senha** (SPEC-02)
-- Testes: (1) e-mail inexistente → mesma mensagem e nenhum e-mail enfileirado; (2) token de 1 h expirado → recusado; (3) redefinição encerra sessões antigas e invalida o token.
+- Testes: (1) e-mail inexistente → mesma mensagem e nenhum e-mail enfileirado; (2) token de 1 h expirado → recusado; (3) redefinição encerra sessões antigas e invalida o token; (4) conta não confirmada: redefinir confirma a conta e apaga o pedido de Administrador em espera (ALT-003).
 
 **P-012 — Minha conta** (SPEC-02)
 - Testes: (1) senha atual errada → nada muda; (2) troca válida mantém a sessão atual e invalida as outras; (3) Servidor solicita Administrador → PENDENTE e Administradores notificados; segunda solicitação → 409; Estudante → 403.

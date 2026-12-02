@@ -52,8 +52,7 @@
         <div>
           <div class="d-flex align-items-baseline">
             {{ formulario.senha.label(class="form-label fw-semibold small") }}
-            {# Recuperação de senha: Issue #11 #}
-            <span class="ms-auto small fw-semibold text-body-secondary" title="Disponível em breve">Esqueci minha senha</span>
+            <a class="ms-auto small fw-semibold link-success" href="{{ url_for('auth.esqueci_senha') }}">Esqueci minha senha</a>
           </div>
           {{ formulario.senha(class="form-control form-control-lg" ~ (" is-invalid" if formulario.senha.errors else ""),
                               autocomplete="current-password") }}

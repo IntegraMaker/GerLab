@@ -7,13 +7,20 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from app.auth import bp
 from app.extensions import db
-from app.auth.forms import FormularioCadastro, FormularioConfirmar, FormularioEntrar
+from app.auth.forms import (
+    FormularioCadastro, FormularioConfirmar, FormularioEntrar, FormularioEsqueci,
+    FormularioRedefinir,
+)
 from app.models import TipoToken, Usuario
 from app.services.autenticacao import ResultadoLogin, autenticar
 from app.services.cadastro import ErroCadastro, cadastrar
 from app.services.confirmacao import (
     ResultadoConfirmacao, confirmar_conta, enviar_confirmacao, reenviar_por_link_expirado,
 )
+from app.services.recuperacao import (
+    ResultadoRedefinicao, pedir_recuperacao, redefinir_senha,
+)
+from app.services.recuperacao import reenviar_por_link_expirado as reenviar_recuperacao_vencida
 from app.services.tokens import conferir_token
 
 MENSAGENS = {
@@ -112,15 +119,20 @@ def reenviar_confirmacao():
     ), 429
 
 
-def _pagina_confirmar(texto, status, formulario=None, situacao=None, erro=None):
-    resposta = make_response(render_template(
-        "auth/confirmar.html", texto=texto, formulario=formulario, situacao=situacao, erro=erro,
-    ), status)
+def _pagina_com_link_secreto(modelo, status, **contexto):
+    resposta = make_response(render_template(modelo, **contexto), status)
     # O endereço contém o link secreto: não guardar a página nem contar o
     # endereço a outros sites. (same-origin: o CSRF em HTTPS precisa dele aqui.)
     resposta.headers["Cache-Control"] = "no-store"
     resposta.headers["Referrer-Policy"] = "same-origin"
     return resposta
+
+
+def _pagina_confirmar(texto, status, formulario=None, situacao=None, erro=None):
+    return _pagina_com_link_secreto(
+        "auth/confirmar.html", status,
+        texto=texto, formulario=formulario, situacao=situacao, erro=erro,
+    )
 
 
 @bp.route("/confirmar/<texto>", methods=["GET", "POST"])
@@ -160,6 +172,82 @@ def reenviar_link_expirado(texto):
         return _pagina_confirmar(texto, 400, situacao="INVALIDO")
     db.session.commit()
     flash(MSG_LINK_ENVIADO, "success")
+    return redirect(url_for("auth.entrar"))
+
+
+# --- Recuperação de senha (SPEC-02 RF-004, UC04, ALT-003; Issue #11) ---
+
+# A mesma frase exista ou não o e-mail (RF-004).
+MSG_RECUPERACAO_PEDIDA = (
+    "Se houver uma conta com este e-mail, enviamos um link para criar uma senha nova. "
+    "Confira sua caixa de entrada."
+)
+MSG_LINK_RECUPERACAO_ENVIADO = "Enviamos um novo link para o seu e-mail institucional."
+
+
+@bp.route("/esqueci-senha", methods=["GET", "POST"])
+def esqueci_senha():
+    """Pedir o link de recuperação (UC04). A resposta nunca revela se o e-mail existe."""
+    if current_user.is_authenticated:
+        return redirect(url_for("main.inicio"))
+
+    formulario = FormularioEsqueci()
+    if formulario.validate_on_submit():
+        pedir_recuperacao(formulario.email.data)
+        db.session.commit()   # link e e-mail: tudo ou nada
+        flash(MSG_RECUPERACAO_PEDIDA, "success")
+        return redirect(url_for("auth.entrar"))
+
+    status = 400 if request.method == "POST" else 200
+    return render_template("auth/esqueci_senha.html", formulario=formulario), status
+
+
+def _pagina_recuperar(texto, status, formulario=None, situacao=None):
+    return _pagina_com_link_secreto(
+        "auth/recuperar.html", status, texto=texto, formulario=formulario, situacao=situacao,
+    )
+
+
+@bp.route("/recuperar/<texto>", methods=["GET", "POST"])
+def recuperar(texto):
+    """Criar a senha nova pelo link do e-mail. Abrir (GET) só mostra o formulário."""
+    situacao, _ = conferir_token(texto, TipoToken.RECUPERACAO)
+    if situacao.name != "VALIDO":
+        return _pagina_recuperar(texto, 400, situacao=situacao.name)
+
+    formulario = FormularioRedefinir()
+    if not formulario.validate_on_submit():
+        return _pagina_recuperar(texto, 400 if request.method == "POST" else 200, formulario)
+
+    resultado, erros = redefinir_senha(texto, formulario.senha.data, formulario.confirmacao.data)
+    # As senhas nunca voltam para a página.
+    formulario.senha.data = formulario.confirmacao.data = None
+
+    if resultado is ResultadoRedefinicao.OK:
+        db.session.commit()   # senha, sessões, link e confirmação: tudo ou nada
+        # Quem estava logado neste navegador também sai (as sessões caíram).
+        logout_user()
+        flash("Senha alterada! Entre com a senha nova.", "success")
+        return redirect(url_for("auth.entrar"))
+
+    db.session.rollback()   # nada mudou: solta a trava
+    if resultado is ResultadoRedefinicao.SENHA_INVALIDA:
+        for campo, mensagens in erros.items():
+            formulario[campo].errors = mensagens
+        return _pagina_recuperar(texto, 400, formulario)
+    return _pagina_recuperar(texto, 400, situacao=resultado.name)
+
+
+@bp.post("/recuperar/<texto>/reenviar")
+def reenviar_recuperacao(texto):
+    """Botão "Enviar outro" da página de link vencido: ninguém digita e-mail."""
+    # Um segundo clique no mesmo link vencido cai aqui: ao criar o link novo,
+    # o vencido foi marcado como trocado (e nenhum e-mail extra sai).
+    if not reenviar_recuperacao_vencida(texto):
+        db.session.rollback()
+        return _pagina_recuperar(texto, 400, situacao="INVALIDO")
+    db.session.commit()
+    flash(MSG_LINK_RECUPERACAO_ENVIADO, "success")
     return redirect(url_for("auth.entrar"))
 
 
