@@ -7,13 +7,17 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from app.auth import bp
 from app.extensions import db
+from app.auth.decoradores import exige
 from app.auth.forms import (
-    FormularioCadastro, FormularioConfirmar, FormularioEntrar, FormularioEsqueci,
-    FormularioRedefinir,
+    FormularioAlterarSenha, FormularioCadastro, FormularioConfirmar, FormularioEntrar,
+    FormularioEsqueci, FormularioRedefinir,
 )
+from app.domain.permissoes import Acao
 from app.models import TipoToken, Usuario
 from app.services.autenticacao import ResultadoLogin, autenticar
 from app.services.cadastro import ErroCadastro, cadastrar
+from app.services.minha_conta import alterar_senha
+from app.services.pedido_admin import solicitar_admin, ultimo_pedido
 from app.services.confirmacao import (
     ResultadoConfirmacao, confirmar_conta, enviar_confirmacao, reenviar_por_link_expirado,
 )
@@ -305,3 +309,58 @@ def sair():
     logout_user()
     flash("Você saiu do GERLab.", "success")
     return redirect(url_for("auth.entrar"))
+
+
+# --- Minha conta (SPEC-02 RF-003, RF-027, UC20; Issue #12) -----------------------
+
+def _pagina_minha_conta(formulario=None, status=200):
+    return render_template(
+        "auth/minha_conta.html",
+        formulario=formulario or FormularioAlterarSenha(),
+        pedido=ultimo_pedido(current_user),
+    ), status
+
+
+@bp.get("/minha-conta")
+@exige(Acao.GERENCIAR_PROPRIA_CONTA)
+def minha_conta():
+    """Só mostra os dados (decisão da Issue #12: nada é editado aqui além da senha)."""
+    return _pagina_minha_conta()
+
+
+@bp.post("/minha-conta/senha")
+@exige(Acao.GERENCIAR_PROPRIA_CONTA)
+def minha_conta_senha():
+    formulario = FormularioAlterarSenha()
+    if not formulario.validate_on_submit():
+        return _pagina_minha_conta(formulario, 400)
+
+    usuario = current_user._get_current_object()
+    erros = alterar_senha(usuario, formulario.senha_atual.data,
+                          formulario.senha.data, formulario.confirmacao.data)
+    # As senhas nunca voltam para a página.
+    formulario.senha_atual.data = formulario.senha.data = formulario.confirmacao.data = None
+
+    if erros:
+        db.session.rollback()   # nada mudou
+        for campo, mensagens in erros.items():
+            formulario[campo].errors = mensagens
+        return _pagina_minha_conta(formulario, 400)
+
+    db.session.commit()   # senha nova e sessões encerradas: tudo ou nada
+    # As sessões caíram (versão + 1). Esta aqui ganha uma pulseira nova, com o
+    # número atual, e continua valendo; as dos outros aparelhos não.
+    login_user(usuario)
+    flash("Senha alterada! Você continua aqui, mas saiu dos outros aparelhos.", "success")
+    return redirect(url_for("auth.minha_conta"))
+
+
+@bp.post("/minha-conta/solicitar-admin")
+@exige(Acao.SOLICITAR_ADMINISTRADOR)   # Estudante (e Administrador) → 403
+def minha_conta_solicitar_admin():
+    # Pedido em aberto → ConflitoDeEstado → 409 (app/erros.py), nada muda.
+    solicitar_admin(current_user._get_current_object())
+    db.session.commit()
+    flash("Pedido enviado! Os Administradores foram avisados. "
+          "Até a decisão, você continua como Servidor.", "success")
+    return redirect(url_for("auth.minha_conta"))

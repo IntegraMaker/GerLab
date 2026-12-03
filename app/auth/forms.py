@@ -50,3 +50,10 @@ class FormularioRedefinir(FlaskForm):
     """Senha nova, digitada duas vezes. As regras ficam em app/services/recuperacao.py."""
     senha = PasswordField("Nova senha")
     confirmacao = PasswordField("Confirmar nova senha")
+
+
+class FormularioAlterarSenha(FlaskForm):
+    """"Minha conta" (RF-027): senha atual e a nova duas vezes. Regras em app/services/minha_conta.py."""
+    senha_atual = PasswordField("Senha atual")
+    senha = PasswordField("Nova senha")
+    confirmacao = PasswordField("Confirmar nova senha")

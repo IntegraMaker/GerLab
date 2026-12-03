@@ -131,7 +131,7 @@ def redefinir_senha(texto, senha, confirmacao, agora=None):
     if not usuario.ativo:
         return ResultadoRedefinicao.INVALIDO, {}
 
-    erros = _validar(usuario, senha or "", confirmacao or "")
+    erros = validar_nova_senha(usuario, senha or "", confirmacao or "")
     if erros:
         return ResultadoRedefinicao.SENHA_INVALIDA, erros
 
@@ -144,7 +144,8 @@ def redefinir_senha(texto, senha, confirmacao, agora=None):
     return ResultadoRedefinicao.OK, {}
 
 
-def _validar(usuario, senha, confirmacao):
+def validar_nova_senha(usuario, senha, confirmacao):
+    """Nova senha na política e digitada igual duas vezes. {} = tudo certo (usado também na #12)."""
     erros = {}
     prefixo = usuario.email.split("@")[0]
     problemas = problemas_da_senha(senha, prefixo, current_app.config["SENHA_MIN_CARACTERES"])

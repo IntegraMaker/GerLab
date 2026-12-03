@@ -60,6 +60,9 @@
 | Recuperação: conta desativada não recebe link; pedir de novo em menos de 1 minuto não envia outro; mesma frase sempre; campo de e-mail completo (como no login); nova senha na política, digitada duas vezes | RF-004; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
 | Link de recuperação vencido: botão "Enviar outro" sem digitar e-mail (como na P-010); depois de redefinir, a pessoa vai para o login (sem entrar automaticamente) | RF-004; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
 | Redefinir a senha não libera o bloqueio de login (5 erros em 15 minutos): ele acaba no prazo normal | RF-004; RNF-004; P-011 | Decisão (aprovada pelo estudante em 2026-12-02, Issue #11) |
+| "Minha conta" só mostra nome, e-mail e perfil (sem editar); pedido de Administrador só com botão, sem motivo escrito; trocar a senha não envia e-mail de aviso | RF-003; RF-027; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
+| Pedido de Administrador em "Minha conta" nasce PENDENTE e avisa os Administradores ativos; pedido em aberto → 409; depois de RECUSADO pode pedir de novo; a tela mostra o estado do último pedido | RF-003; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
+| Trocar a senha exige a senha atual e reaproveita a validação da P-011; sobe a `sessao_versao` e a rota renova o cookie de quem trocou (só essa sessão continua) | RF-027; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |

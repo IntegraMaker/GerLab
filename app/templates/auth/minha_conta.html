@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Minha conta — GERLab{% endblock %}
+
+{% set NOMES_PERFIL = {"ESTUDANTE": "Estudante", "SERVIDOR": "Servidor", "ADMINISTRADOR": "Administrador"} %}
+
+{% block conteudo %}
+<div class="mx-auto d-flex flex-column gap-4" style="max-width: 640px">
+  <h1 class="h3 fw-bold mb-0">Minha conta</h1>
+
+  {# Só leitura (decisão da Issue #12) #}
+  <section class="card shadow-sm p-4" aria-labelledby="titulo-dados">
+    <h2 id="titulo-dados" class="h5 fw-bold">Seus dados</h2>
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Nome</dt><dd class="col-sm-9">{{ current_user.nome }}</dd>
+      <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">{{ current_user.email }}</dd>
+      <dt class="col-sm-3">Perfil</dt><dd class="col-sm-9 mb-0">{{ NOMES_PERFIL[current_user.perfil.name] }}</dd>
+    </dl>
+  </section>
+
+  <form method="post" action="{{ url_for('auth.minha_conta_senha') }}" novalidate
+        class="card shadow-sm p-4 d-flex flex-column gap-3" aria-labelledby="titulo-senha">
+    {{ formulario.hidden_tag() }}
+    <div>
+      <h2 id="titulo-senha" class="h5 fw-bold mb-1">Alterar senha</h2>
+      <p class="text-body-secondary small mb-0">Você continua neste aparelho e sai do GERLab nos outros.</p>
+    </div>
+    {% for campo, auto in [(formulario.senha_atual, "current-password"),
+                           (formulario.senha, "new-password"),
+                           (formulario.confirmacao, "new-password")] %}
+      <div>
+        {{ campo.label(class="form-label fw-semibold small") }}
+        {{ campo(class="form-control" ~ (" is-invalid" if campo.errors else ""),
+                 autocomplete=auto, required=True) }}
+        {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <ul class="small text-body-secondary mb-0">
+      <li>Pelo menos 8 caracteres</li>
+      <li>Pelo menos uma letra e um número</li>
+      <li>Diferente da parte do e-mail antes do @</li>
+    </ul>
+    <button type="submit" class="btn btn-gerlab fw-bold align-self-start">Salvar senha nova</button>
+  </form>
+
+  {# Só o Servidor vê esta parte; o servidor confere de novo (403) #}
+  {% if pode(current_user, Acao.SOLICITAR_ADMINISTRADOR) %}
+    <section class="card shadow-sm p-4 d-flex flex-column gap-3" aria-labelledby="titulo-admin">
+      <h2 id="titulo-admin" class="h5 fw-bold mb-0">Perfil de Administrador</h2>
+      {% if pedido and pedido.estado.name in ("PENDENTE", "AGUARDANDO_CONFIRMACAO") %}
+        <p class="mb-0"><span class="badge text-bg-warning">Pedido em análise</span>
+          Os Administradores vão decidir. Até lá, você continua como Servidor.</p>
+      {% else %}
+        {% if pedido and pedido.estado.name == "RECUSADA" %}
+          <div class="alert alert-secondary mb-0">
+            <strong>Seu último pedido foi recusado.</strong>
+            {% if pedido.justificativa %}Motivo: {{ pedido.justificativa }}{% endif %}
+            Você pode pedir de novo.
+          </div>
+        {% endif %}
+        <form method="post" action="{{ url_for('auth.minha_conta_solicitar_admin') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-gerlab fw-bold">Solicitar perfil de Administrador</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

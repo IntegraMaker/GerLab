@@ -97,6 +97,15 @@ fica confirmada ao redefinir, e um pedido de Administrador feito no cadastro é 
 O aviso de "tentativa de cadastro com seu e-mail" também traz o link de recuperação.
 Em desenvolvimento, o link aparece em `docker compose logs mailer`.
 
+### Minha conta
+
+Clique no seu nome, no cabeçalho, ou abra <http://localhost:5000/minha-conta>. A página mostra
+nome, e-mail e perfil (só para leitura). **Alterar senha** pede a senha atual e a nova duas vezes
+(mesma política do cadastro). Ao salvar, você continua logado neste aparelho e **sai nos outros**.
+Só o **Servidor** vê "Solicitar perfil de Administrador": o pedido fica PENDENTE e os
+Administradores ativos recebem um aviso. Com um pedido em aberto, outro pedido dá 409; depois de
+uma recusa, dá para pedir de novo. Estudante ou Administrador que tentar pedir recebe 403.
+
 ### Notificações (avisos dentro do sistema)
 
 Os avisos ficam na tabela `notificacao` e são criados por `notificar(...)`

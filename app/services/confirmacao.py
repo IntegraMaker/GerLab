@@ -8,10 +8,10 @@ import enum
 from flask import current_app
 
 from app.extensions import db
-from app.models import EstadoSolicitacaoAdmin, Perfil, SolicitacaoAdmin, TipoToken, Usuario
+from app.models import EstadoSolicitacaoAdmin, SolicitacaoAdmin, TipoToken
 from app.services.emails import enfileirar_email
 from app.services.limite_login import esta_bloqueado, registrar_tentativa
-from app.services.notificacoes import notificar
+from app.services.pedido_admin import avisar_administradores
 from app.services.tokens import (
     SituacaoToken, conferir_token, criar_token, gastar_token, pode_enviar,
 )
@@ -114,11 +114,4 @@ def _ativar_pedido_de_admin(usuario):
     if pedido is None:
         return
     pedido.estado = EstadoSolicitacaoAdmin.PENDENTE
-
-    administradores = db.session.execute(
-        db.select(Usuario).filter_by(perfil=Perfil.ADMINISTRADOR, ativo=True)
-    ).scalars().all()
-    # Sem item para abrir por enquanto: a tela da fila ainda não existe, e um
-    # aviso com item sem tela apareceria como "item excluído".
-    notificar(administradores, autor=usuario,
-              texto=f"{usuario.nome} pediu o perfil de Administrador.")
+    avisar_administradores(usuario)
