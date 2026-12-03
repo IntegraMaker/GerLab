@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir categoria — GERLab{% endblock %}
+
+{% block conteudo %}
+<form method="post" class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 560px">
+  {{ formulario.csrf_token }}
+  <h1 class="h3 fw-bold mb-0">Excluir categoria?</h1>
+  <p class="mb-0">
+    <i class="bi bi-{{ categoria.icone }} fs-4 align-middle" aria-hidden="true"></i>
+    <strong>{{ categoria.nome }}</strong>
+    ({{ "Equipamento" if categoria.tipo.name == "EQUIPAMENTO" else "Periférico" }})
+  </p>
+  <p class="mb-0 text-body-secondary">A categoria sai da lista e o nome fica livre para uma nova.
+    O registro fica guardado no histórico.</p>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger fw-bold">Excluir</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.categorias') }}">Desistir</a>
+  </div>
+</form>
+{% endblock %}

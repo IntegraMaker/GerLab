@@ -106,6 +106,16 @@ Só o **Servidor** vê "Solicitar perfil de Administrador": o pedido fica PENDEN
 Administradores ativos recebem um aviso. Com um pedido em aberto, outro pedido dá 409; depois de
 uma recusa, dá para pedir de novo. Estudante ou Administrador que tentar pedir recebe 403.
 
+### Categorias (Administrador)
+
+O Administrador vê "Categorias" no cabeçalho (ou abre <http://localhost:5000/admin/categorias>).
+A migração já cria as 8 iniciais: Computador, Notebook, Projetor, Impressora e Roteador
+(equipamento); Monitor, Teclado e Mouse (periférico). Cada categoria tem nome, tipo e um ícone
+escolhido numa lista de 20 Bootstrap Icons (`app/domain/icones.py`). O nome é único entre as
+ativas, sem diferenciar maiúsculas. Na edição, só nome e ícone mudam (o tipo é fixo). Excluir pede
+confirmação, é exclusão lógica (fica no histórico) e libera o nome. Criar, editar e excluir ficam
+no log de auditoria. A checagem "categoria em uso não é excluída" chega com os equipamentos (#16).
+
 ### Notificações (avisos dentro do sistema)
 
 Os avisos ficam na tabela `notificacao` e são criados por `notificar(...)`

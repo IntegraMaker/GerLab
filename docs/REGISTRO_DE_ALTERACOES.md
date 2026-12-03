@@ -96,3 +96,35 @@ SPEC-02 RF-004 não dizia o que acontece ao pedir recuperação de conta não co
 
 ### Validação
 Testes automatizados da Issue #11 (suíte com 299 testes aprovados em 2026-12-02). Fluxo completo conferido pelo agente no servidor de desenvolvimento, simulando o navegador com `curl` e uma conta descartável (apagada depois). O estudante testou no navegador só o aviso de tentativa de cadastro.
+
+## ALT-004 — Regra "categoria em uso não é excluída" passa da #13 para a #16
+- Data: 2026-12-03
+- Solicitante: proposta do agente ao iniciar a Issue #13 (dependência entre Issues)
+- Aprovador: estudante responsável pelo GERLab
+- Status: Aprovada
+
+### Solicitação original
+Não houve pedido externo. Ao ler a #13, o agente notou que o teste 2 da P-013 ("categoria em uso não é excluída e lista os itens") precisa de equipamentos e periféricos, que só existem na P-016 (que depende das salas da P-014). O estudante escolheu a opção "Mover para a #16".
+
+### Justificativa
+- Na #13 não há nenhum item que possa usar uma categoria: o teste não teria o que verificar.
+- Criar tabelas de sala, equipamento e periférico só para o teste puxaria trabalho da #14 e da #16 para a #13.
+
+### Comportamento anterior
+PLAN §5, P-013, teste 2: "categoria em uso não é excluída e lista os itens".
+
+### Decisão aprovada
+- A #13 entrega a exclusão lógica de categoria com tela de confirmação (RF-011), sem a checagem de uso (ainda não há itens).
+- A checagem "categoria em uso por equipamento ou periférico ativo não é excluída; o sistema lista os itens" (RF-028) é implementada e testada na #16.
+- Novo teste 2 da P-013: excluir categoria sem uso, após confirmação → some da lista (exclusão lógica) e o nome fica livre para uma nova categoria.
+- A regra de RF-028 não muda; muda só em que Issue ela é entregue.
+
+### Impactos
+- SPECs: SPEC-03 §9 (nota). RF-028 sem mudança. INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança de stack.
+- Dados e permissões: sem mudança.
+- Issues e cards: #13 (P-013) teste 2 trocado; #16 (P-016) ganha o teste 4.
+- Testes: P-013 teste 2 novo; P-016 teste 4 = "excluir categoria usada por equipamento ou periférico ativo → recusado com a lista".
+
+### Validação
+Pendente (testes automatizados das Issues #13 e #16).

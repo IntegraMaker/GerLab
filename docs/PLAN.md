@@ -63,6 +63,8 @@
 | "Minha conta" só mostra nome, e-mail e perfil (sem editar); pedido de Administrador só com botão, sem motivo escrito; trocar a senha não envia e-mail de aviso | RF-003; RF-027; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
 | Pedido de Administrador em "Minha conta" nasce PENDENTE e avisa os Administradores ativos; pedido em aberto → 409; depois de RECUSADO pode pedir de novo; a tela mostra o estado do último pedido | RF-003; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
 | Trocar a senha exige a senha atual e reaproveita a validação da P-011; sobe a `sessao_versao` e a rota renova o cookie de quem trocou (só essa sessão continua) | RF-027; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
+| Categoria: ícone escolhido de uma lista curta (~20) de Bootstrap Icons de laboratório; nome único entre ativas sem diferenciar maiúsculas e sem espaços nas pontas; tipo fixo depois de criada (só nome e ícone se editam) | RF-028; P-013 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #13) |
+| Checagem "categoria em uso" entregue na P-016; a P-013 entrega exclusão lógica com confirmação | RF-028; ALT-004; P-013, P-016 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #13) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |
@@ -209,7 +211,8 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 - Testes: (1) senha atual errada → nada muda; (2) troca válida mantém a sessão atual e invalida as outras; (3) Servidor solicita Administrador → PENDENTE e Administradores notificados; segunda solicitação → 409; Estudante → 403.
 
 **P-013 — Categorias** (SPEC-03)
-- Testes: (1) nome duplicado entre ativas → recusado; (2) categoria em uso não é excluída e lista os itens; (3) migração cria as 8 categorias iniciais com tipo correto.
+- Testes: (1) nome duplicado entre ativas → recusado; (2) excluir categoria sem uso, após confirmação → some da lista e o nome fica livre *[ALT-004]*; (3) migração cria as 8 categorias iniciais com tipo correto.
+- A checagem "categoria em uso não é excluída" (RF-028) fica na P-016 *[ALT-004]*.
 
 **P-014 — Salas** (SPEC-03)
 - Testes: (1) dimensões 0, −1, "abc" e 100,01 recusadas; (2) nome repetido no mesmo bloco recusado, em outro bloco aceito; (3) exclusão exige confirmação e grava log; desistir não altera nada.
@@ -219,7 +222,7 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 
 **P-016 — Equipamentos e periféricos** (SPEC-03)
 - Objetivo: CRUD de equipamento (com localização/bancada) e periféricos; nasce Verde; limite de 200; exclusão lógica com cascata de periféricos e de sala → equipamentos.
-- Testes: (1) equipamento com categoria do tipo periférico → recusado; (2) 201º equipamento na sala → recusado; (3) excluir sala exclui equipamentos e periféricos com o mesmo `exclusao_id`.
+- Testes: (1) equipamento com categoria do tipo periférico → recusado; (2) 201º equipamento na sala → recusado; (3) excluir sala exclui equipamentos e periféricos com o mesmo `exclusao_id`; (4) excluir categoria usada por equipamento ou periférico ativo → recusado com a lista *[ALT-004]*.
 
 **P-017 — Dashboard** (SPEC-04)
 - Testes: (1) contagens por status e totais corretos; (2) filtros por bloco e por status; (3) estado vazio com atalho só para Administrador.

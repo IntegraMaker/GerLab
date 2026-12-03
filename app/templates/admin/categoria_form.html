@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}{{ "Editar" if categoria else "Nova" }} categoria — GERLab{% endblock %}
+
+{% block conteudo %}
+<form method="post" novalidate class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 720px">
+  {{ formulario.hidden_tag() }}
+  <h1 class="h3 fw-bold mb-0">{{ "Editar categoria" if categoria else "Nova categoria" }}</h1>
+
+  <div>
+    {{ formulario.nome.label(class="form-label fw-semibold") }}
+    {{ formulario.nome(class="form-control" ~ (" is-invalid" if formulario.nome.errors else ""),
+                       maxlength=60, required=True, autofocus=True) }}
+    {% for e in formulario.nome.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+
+  <fieldset>
+    <legend class="form-label fw-semibold fs-6">Tipo</legend>
+    {% if categoria %}
+      {# Tipo fixo depois de criada (decisão da Issue #13) #}
+      <p class="mb-0">{{ "Equipamento" if categoria.tipo.name == "EQUIPAMENTO" else "Periférico" }}
+        <span class="small text-body-secondary">(o tipo não muda depois de criada)</span></p>
+    {% else %}
+      {% for opcao in formulario.tipo %}
+        <div class="form-check form-check-inline">
+          {{ opcao(class="form-check-input" ~ (" is-invalid" if formulario.tipo.errors else "")) }}
+          {{ opcao.label(class="form-check-label") }}
+        </div>
+      {% endfor %}
+      {% for e in formulario.tipo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    {% endif %}
+  </fieldset>
+
+  <fieldset>
+    <legend class="form-label fw-semibold fs-6">Ícone</legend>
+    <div class="d-flex flex-wrap gap-2">
+      {% for opcao in formulario.icone %}
+        {{ opcao(class="btn-check") }}
+        <label class="btn btn-outline-secondary d-flex flex-column align-items-center py-2" style="width: 7.5rem"
+               for="{{ opcao.id }}">
+          <i class="bi bi-{{ opcao.data }} fs-3" aria-hidden="true"></i>
+          <span class="small">{{ opcao.label.text }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {% for e in formulario.icone.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </fieldset>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-gerlab fw-bold">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.categorias') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

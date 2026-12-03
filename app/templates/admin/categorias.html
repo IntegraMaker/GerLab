@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Categorias — GERLab{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 fw-bold mb-0 me-auto">Categorias</h1>
+  <a class="btn btn-gerlab fw-bold" href="{{ url_for('admin.nova_categoria') }}">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova categoria
+  </a>
+</div>
+
+{% if categorias %}
+  <div class="card shadow-sm">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th scope="col">Ícone</th><th scope="col">Nome</th><th scope="col">Tipo</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th></tr>
+      </thead>
+      <tbody>
+        {% for c in categorias %}
+          <tr>
+            <td><i class="bi bi-{{ c.icone }} fs-4" aria-hidden="true"></i>
+                <span class="visually-hidden">{{ icones.get(c.icone, c.icone) }}</span></td>
+            <td class="fw-semibold">{{ c.nome }}</td>
+            <td>{{ "Equipamento" if c.tipo.name == "EQUIPAMENTO" else "Periférico" }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_categoria', categoria_id=c.id) }}">
+                Editar<span class="visually-hidden"> {{ c.nome }}</span></a>
+              <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.excluir_categoria', categoria_id=c.id) }}">
+                Excluir<span class="visually-hidden"> {{ c.nome }}</span></a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card shadow-sm p-4 text-center text-body-secondary">Nenhuma categoria cadastrada.</div>
+{% endif %}
+{% endblock %}

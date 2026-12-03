@@ -26,6 +26,9 @@
           {% if nao_lidas_cabecalho is defined %}
             {% with nao_lidas = nao_lidas_cabecalho %}{% include "_partials/contador_avisos.html" %}{% endwith %}
           {% endif %}
+          {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
+            <a class="small link-secondary" href="{{ url_for('admin.categorias') }}"><i class="bi bi-tags" aria-hidden="true"></i> Categorias</a>
+          {% endif %}
           <a class="small link-secondary" href="{{ url_for('auth.minha_conta') }}" title="Minha conta"><i class="bi bi-person-circle" aria-hidden="true"></i> {{ current_user.nome }}</a>
           {# Sair é POST com token CSRF (nunca um link GET) #}
           <form method="post" action="{{ url_for('auth.sair') }}" class="m-0">
