@@ -11,3 +11,4 @@ from app.models.notificacao import Notificacao  # noqa: F401
 from app.models.solicitacao_admin import EstadoSolicitacaoAdmin, SolicitacaoAdmin  # noqa: F401
 from app.models.token import TipoToken, Token  # noqa: F401
 from app.models.categoria import Categoria, TipoCategoria  # noqa: F401
+from app.models.sala import Sala  # noqa: F401

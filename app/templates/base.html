@@ -28,6 +28,7 @@
           {% endif %}
           {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
             <a class="small link-secondary" href="{{ url_for('admin.categorias') }}"><i class="bi bi-tags" aria-hidden="true"></i> Categorias</a>
+            <a class="small link-secondary" href="{{ url_for('admin.salas') }}"><i class="bi bi-door-open" aria-hidden="true"></i> Salas</a>
           {% endif %}
           <a class="small link-secondary" href="{{ url_for('auth.minha_conta') }}" title="Minha conta"><i class="bi bi-person-circle" aria-hidden="true"></i> {{ current_user.nome }}</a>
           {# Sair é POST com token CSRF (nunca um link GET) #}

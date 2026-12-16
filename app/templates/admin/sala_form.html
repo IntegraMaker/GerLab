@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}{{ "Editar" if sala else "Nova" }} sala — GERLab{% endblock %}
+
+{% macro campo(f, maximo=None, ajuda=None) -%}
+  <div>
+    {{ f.label(class="form-label fw-semibold") }}
+    {{ f(class="form-control" ~ (" is-invalid" if f.errors else ""), maxlength=maximo,
+         **kwargs) }}
+    {% if ajuda %}<div class="form-text">{{ ajuda }}</div>{% endif %}
+    {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% block conteudo %}
+<form method="post" novalidate class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 720px">
+  {{ formulario.hidden_tag() }}
+  <h1 class="h3 fw-bold mb-0">{{ "Editar sala" if sala else "Nova sala" }}</h1>
+
+  {{ campo(formulario.nome, 60, required=True, autofocus=True) }}
+  {{ campo(formulario.bloco, 30, required=True, placeholder="Ex.: Bloco C") }}
+
+  <div class="row g-3">
+    <div class="col-sm-6">
+      {{ campo(formulario.largura, 6, "Maior que 0 e até 100 m. Ex.: 12,5", required=True, inputmode="decimal") }}
+    </div>
+    <div class="col-sm-6">
+      {{ campo(formulario.comprimento, 6, "Maior que 0 e até 100 m. Ex.: 8", required=True, inputmode="decimal") }}
+    </div>
+  </div>
+
+  {{ campo(formulario.observacoes, 500, rows=3) }}
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-gerlab fw-bold">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.salas') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

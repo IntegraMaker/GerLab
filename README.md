@@ -116,6 +116,17 @@ ativas, sem diferenciar maiúsculas. Na edição, só nome e ícone mudam (o tip
 confirmação, é exclusão lógica (fica no histórico) e libera o nome. Criar, editar e excluir ficam
 no log de auditoria. A checagem "categoria em uso não é excluída" chega com os equipamentos (#16).
 
+### Salas (Administrador)
+
+O Administrador vê "Salas" no cabeçalho (ou abre <http://localhost:5000/admin/salas>). Cada sala tem
+nome, bloco (texto livre, até 30 caracteres), largura e comprimento em metros e observações
+(opcional). As medidas aceitam vírgula ou ponto ("12,5" ou "12.5"): precisam ser maiores que 0,
+no máximo 100 m e com até duas casas decimais. O nome é único dentro do bloco entre as salas ativas,
+sem diferenciar maiúsculas; em outro bloco pode repetir. Excluir pede confirmação, é exclusão
+lógica (fica no histórico) e libera o nome no bloco. Criar, editar e excluir ficam no log de
+auditoria. Equipamentos dentro da sala (e a recusa de diminuir a sala deixando algum de fora)
+chegam na #16.
+
 ### Notificações (avisos dentro do sistema)
 
 Os avisos ficam na tabela `notificacao` e são criados por `notificar(...)`

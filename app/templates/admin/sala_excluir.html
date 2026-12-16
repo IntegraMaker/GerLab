@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir sala — GERLab{% endblock %}
+
+{% block conteudo %}
+<form method="post" class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 560px">
+  {{ formulario.csrf_token }}
+  <h1 class="h3 fw-bold mb-0">Excluir sala?</h1>
+  <p class="mb-0">
+    <i class="bi bi-door-open fs-4 align-middle" aria-hidden="true"></i>
+    <strong>{{ sala.nome }}</strong> — {{ sala.bloco }}
+    ({{ metros(sala.largura_m) }} × {{ metros(sala.comprimento_m) }} m)
+  </p>
+  {# Equipamentos e periféricos afetados passam a ser listados aqui na Issue #16 (RF-011). #}
+  <p class="mb-0 text-body-secondary">A sala sai da lista e o nome fica livre neste bloco.
+    O registro fica guardado no histórico.</p>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger fw-bold">Excluir</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.salas') }}">Desistir</a>
+  </div>
+</form>
+{% endblock %}

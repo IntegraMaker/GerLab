@@ -65,6 +65,8 @@
 | Trocar a senha exige a senha atual e reaproveita a validação da P-011; sobe a `sessao_versao` e a rota renova o cookie de quem trocou (só essa sessão continua) | RF-027; P-012 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #12) |
 | Categoria: ícone escolhido de uma lista curta (~20) de Bootstrap Icons de laboratório; nome único entre ativas sem diferenciar maiúsculas e sem espaços nas pontas; tipo fixo depois de criada (só nome e ícone se editam) | RF-028; P-013 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #13) |
 | Checagem "categoria em uso" entregue na P-016; a P-013 entrega exclusão lógica com confirmação | RF-028; ALT-004; P-013, P-016 | Decisão (aprovada pelo estudante em 2026-12-03, Issue #13) |
+| Sala: bloco em texto livre (até 30 caracteres); nome único no bloco entre ativas sem diferenciar maiúsculas e sem espaços nas pontas; dimensões aceitam vírgula ou ponto | RF-006; P-014 | Decisão (aprovada pelo estudante em 2026-12-16, Issue #14) |
+| Checagem "reduzir sala deixando equipamento fora" entregue na P-016 | RF-006; ALT-005; P-014, P-016 | Decisão (aprovada pelo estudante em 2026-12-16, Issue #14) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |
@@ -216,13 +218,14 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 
 **P-014 — Salas** (SPEC-03)
 - Testes: (1) dimensões 0, −1, "abc" e 100,01 recusadas; (2) nome repetido no mesmo bloco recusado, em outro bloco aceito; (3) exclusão exige confirmação e grava log; desistir não altera nada.
+- A checagem "reduzir sala deixando equipamento fora" (RF-006) fica na P-016 *[ALT-005]*.
 
 **P-015 — Upload de imagens** (SPEC-03)
 - Testes: (1) PNG válido gravado sem EXIF e com nome aleatório; (2) arquivo de texto renomeado `.png` → 400; (3) 6 MB → 413; (4) rota de imagem sem login → redireciona ao login.
 
 **P-016 — Equipamentos e periféricos** (SPEC-03)
 - Objetivo: CRUD de equipamento (com localização/bancada) e periféricos; nasce Verde; limite de 200; exclusão lógica com cascata de periféricos e de sala → equipamentos.
-- Testes: (1) equipamento com categoria do tipo periférico → recusado; (2) 201º equipamento na sala → recusado; (3) excluir sala exclui equipamentos e periféricos com o mesmo `exclusao_id`; (4) excluir categoria usada por equipamento ou periférico ativo → recusado com a lista *[ALT-004]*.
+- Testes: (1) equipamento com categoria do tipo periférico → recusado; (2) 201º equipamento na sala → recusado; (3) excluir sala exclui equipamentos e periféricos com o mesmo `exclusao_id`; (4) excluir categoria usada por equipamento ou periférico ativo → recusado com a lista *[ALT-004]*; (5) editar sala 12 × 8 para 5 × 5 com equipamento em (10, 6) → recusado listando o equipamento *[ALT-005]*.
 
 **P-017 — Dashboard** (SPEC-04)
 - Testes: (1) contagens por status e totais corretos; (2) filtros por bloco e por status; (3) estado vazio com atalho só para Administrador.

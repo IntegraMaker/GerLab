@@ -73,3 +73,5 @@ Todas as entidades acima têm marcação de exclusão lógica (quem excluiu, qua
 - O cancelamento de chamados e o descarte de solicitações na exclusão dependem da SPEC-07; até lá, a exclusão trata apenas sala, equipamentos e periféricos.
 - [Decisão 2026-11-24] Campo "localização/bancada": no máximo 100 caracteres.
 - [ALT-004] A checagem "categoria em uso não é excluída" (RF-028) é entregue na P-016 (#16), quando equipamentos e periféricos existirem; a #13 entrega a exclusão lógica com confirmação.
+- [ALT-005] A checagem "reduzir dimensões deixando equipamento fora" (RF-006, UC13 FE2) é entregue na P-016 (#16); a #14 entrega criar, editar e excluir sala.
+- [Decisão 2026-12-16, Issue #14] Bloco: texto livre, até 30 caracteres. Nome da sala único no bloco sem diferenciar maiúsculas e sem espaços nas pontas. Dimensões aceitam vírgula ou ponto decimal.

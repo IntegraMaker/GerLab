@@ -128,3 +128,34 @@ PLAN §5, P-013, teste 2: "categoria em uso não é excluída e lista os itens".
 
 ### Validação
 Pendente (testes automatizados das Issues #13 e #16).
+
+## ALT-005 — Regra "reduzir sala deixando equipamento fora" passa a ser entregue na #16
+- Data: 2026-12-16
+- Solicitante: proposta do agente ao iniciar a Issue #14 (dependência entre Issues)
+- Aprovador: estudante responsável pelo GERLab
+- Status: Aprovada
+
+### Solicitação original
+Não houve pedido externo. Ao ler a #14, o agente notou que a regra de RF-006 "reduzir dimensões deixando equipamento fora → recusado, listando os itens a reposicionar" (UC13 FE2; cenário 1 da SPEC-03 §8) não estava em nenhum item do PLAN e precisa de equipamentos posicionados, que só existem na P-016. O estudante escolheu a opção "Passar para a #16".
+
+### Justificativa
+- Na #14 não há equipamentos: o teste não teria o que verificar.
+- Criar um modelo mínimo de equipamento só para o teste puxaria trabalho da #16 para a #14.
+
+### Comportamento anterior
+A regra constava apenas na SPEC-03 (RF-006, UC13 FE2, §8 cenário 1), sem Issue responsável.
+
+### Decisão aprovada
+- A #14 entrega criar, editar e excluir sala (com confirmação e log), sem a checagem de redução (ainda não há itens a ficar fora).
+- A checagem "reduzir dimensões deixando equipamento ativo fora da sala → recusado, listando os itens a reposicionar" é implementada e testada na #16.
+- A regra de RF-006 não muda; muda só em que Issue ela é entregue.
+
+### Impactos
+- SPECs: SPEC-03 §9 (nota). RF-006 sem mudança. INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança de stack.
+- Dados e permissões: sem mudança.
+- Issues e cards: #16 (P-016) ganha o teste 5.
+- Testes: P-016 teste 5 = "editar sala 12 × 8 para 5 × 5 com equipamento em (10, 6) → recusado listando o equipamento".
+
+### Validação
+Pendente (testes automatizados da Issue #16).
