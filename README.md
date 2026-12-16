@@ -127,6 +127,17 @@ lógica (fica no histórico) e libera o nome no bloco. Criar, editar e excluir f
 auditoria. Equipamentos dentro da sala (e a recusa de diminuir a sala deixando algum de fora)
 chegam na #16.
 
+### Imagens enviadas (fotos)
+
+O serviço `app/services/imagens.py` é usado por todas as telas com foto (a primeira chega na #16).
+Ele aceita só **JPG ou PNG de verdade**: confere o conteúdo, não o nome do arquivo. Um texto
+renomeado para `.png` recebe **400**, e um envio acima de **5 MB** recebe **413**. As duas páginas
+de erro informam o limite e os formatos. A foto é regravada sem EXIF (GPS, modelo do celular...),
+já girada conforme a orientação, e recebe um nome aleatório. Ela fica no volume Docker `imagens`
+(`/srv/gerlab/imagens`, fora de `app/static`) e só aparece pela rota `/imagens/<nome>`, que exige
+login. Para apagar todas as fotos de desenvolvimento: `docker compose down` e
+`docker volume rm gerlab_imagens`.
+
 ### Notificações (avisos dentro do sistema)
 
 Os avisos ficam na tabela `notificacao` e são criados por `notificar(...)`

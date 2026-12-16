@@ -75,3 +75,4 @@ Todas as entidades acima têm marcação de exclusão lógica (quem excluiu, qua
 - [ALT-004] A checagem "categoria em uso não é excluída" (RF-028) é entregue na P-016 (#16), quando equipamentos e periféricos existirem; a #13 entrega a exclusão lógica com confirmação.
 - [ALT-005] A checagem "reduzir dimensões deixando equipamento fora" (RF-006, UC13 FE2) é entregue na P-016 (#16); a #14 entrega criar, editar e excluir sala.
 - [Decisão 2026-12-16, Issue #14] Bloco: texto livre, até 30 caracteres. Nome da sala único no bloco sem diferenciar maiúsculas e sem espaços nas pontas. Dimensões aceitam vírgula ou ponto decimal.
+- [Decisão 2026-12-16, Issue #15] A P-015 entrega o serviço de imagens, a rota autenticada que as serve e as respostas 400/413 com limite e formatos (testadas por uma rota que só existe no pytest). Manter o texto já digitado quando o envio passa de 5 MB (RF-012; §8 cenário 4) fica com cada formulário com foto, a partir da P-016.

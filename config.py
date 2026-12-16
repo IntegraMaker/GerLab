@@ -32,6 +32,12 @@ class Config:
     PARECER_MIN_CARACTERES = _env_int("PARECER_MIN_CARACTERES", 10)
     IMAGEM_MAX_MB = _env_int("IMAGEM_MAX_MB", 5)
     IMAGEM_FORMATOS = ("jpg", "jpeg", "png")
+    # Pasta das imagens enviadas (RF-012): fora de app/static, servida só pela
+    # rota /imagens/<nome>, que exige login. No Docker é o volume "imagens".
+    IMAGEM_DIR = os.environ.get("IMAGEM_DIR", "/srv/gerlab/imagens")
+    # Limite do pedido inteiro: a foto (IMAGEM_MAX_MB) + uma folga para os campos
+    # de texto do formulário. Acima disso o Flask responde 413 sozinho.
+    MAX_CONTENT_LENGTH = IMAGEM_MAX_MB * 1024 * 1024 + 256 * 1024
     PRIORIDADES = ("Baixa", "Média", "Alta")
 
     # Endereço do site usado nos links dos e-mails (Issue #10).

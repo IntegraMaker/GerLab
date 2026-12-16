@@ -11,6 +11,12 @@
     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recarregar
   </a>
 </div>
+{% elif codigo in (400, 413) %}
+<div class="alert alert-danger d-flex align-items-center gap-3" role="alert" data-erro="{{ codigo }}">
+  <i class="bi bi-image fs-4" aria-hidden="true"></i>
+  <div><strong>{{ "Imagem grande demais." if codigo == 413 else "Arquivo não aceito." }}</strong>
+    Envie uma foto JPG ou PNG de até {{ imagem_max_mb }} MB. Nada foi gravado.</div>
+</div>
 {% else %}
 <div class="alert alert-danger d-flex align-items-center gap-3" role="alert" data-erro="403">
   <i class="bi bi-shield-lock fs-4" aria-hidden="true"></i>

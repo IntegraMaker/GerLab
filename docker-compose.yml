@@ -25,6 +25,7 @@ services:
       - "5000:5000"
     volumes:
       - .:/app
+      - imagens:/srv/gerlab/imagens   # fotos enviadas (fora de app/static)
     depends_on:
       db:
         condition: service_healthy
@@ -46,3 +47,4 @@ services:
 
 volumes:
   dados_db:
+  imagens:

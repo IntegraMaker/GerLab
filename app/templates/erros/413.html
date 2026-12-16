@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Imagem grande demais — GERLab{% endblock %}
+{% block conteudo %}
+<div class="card border-0 shadow-sm mx-auto" style="max-width: 32rem;">
+  <div class="card-body p-4 text-center">
+    <i class="bi bi-image fs-1 text-danger" aria-hidden="true"></i>
+    <h1 class="h4 mt-2">Imagem grande demais</h1>
+    <p class="text-body-secondary mb-4">O arquivo passou do tamanho máximo. Envie uma foto <strong>JPG ou PNG</strong> de até
+      <strong>{{ imagem_max_mb }} MB</strong>. Nada foi gravado.</p>
+    <p class="small text-body-secondary">Use o botão "Voltar" do navegador para escolher outra foto.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.inicio') }}">
+      <i class="bi bi-house" aria-hidden="true"></i> Voltar ao início
+    </a>
+  </div>
+</div>
+{% endblock %}
