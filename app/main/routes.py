@@ -1,17 +1,45 @@
-from flask import abort, current_app, jsonify, render_template, send_from_directory
+from flask import (abort, current_app, jsonify, make_response, render_template, request,
+                   send_from_directory)
 from flask_login import login_required
 from sqlalchemy import text
 
 from app.extensions import db
 from app.main import bp
-from app.services import imagens
+from app.models import StatusEquipamento
+from app.models.equipamento import ROTULOS_STATUS
+from app.services import dashboard, imagens
+
+
+@bp.app_template_filter("rotulo_status")
+def rotulo_status(status):
+    """StatusEquipamento → (texto, ícone, cor do Bootstrap), para os templates (RNF-005)."""
+    return ROTULOS_STATUS[status]
 
 
 @bp.get("/")
 @login_required
 def inicio():
-    # Área logada provisória: o dashboard (Issue #17) vai tomar este lugar.
-    return render_template("inicio.html")
+    """Dashboard de laboratórios (SPEC-04 RF-022; Issue #17). Todos os perfis veem.
+
+    Filtros por GET (?bloco=...&status=...). Quando o pedido vem do HTMX (os filtros
+    mudaram), devolve só o pedaço com totais e cards; senão, a página inteira.
+    """
+    bloco = request.args.get("bloco", "")
+    status = dashboard.ler_status(request.args.get("status"))
+    contexto = {
+        "painel": dashboard.montar(bloco, status),
+        "blocos": dashboard.blocos(),
+        "bloco_escolhido": bloco.strip(),
+        "status_escolhido": status,
+        "filtros_status": dashboard.FILTROS_STATUS,
+        "Status": StatusEquipamento,
+    }
+    modelo = "_partials/painel_salas.html" if request.headers.get("HX-Request") == "true" \
+        else "inicio.html"
+    resposta = make_response(render_template(modelo, **contexto))
+    # O mesmo endereço devolve a página inteira ou só o pedaço: o navegador não deve misturar.
+    resposta.vary.add("HX-Request")
+    return resposta
 
 
 @bp.get("/saude")

@@ -57,7 +57,7 @@ def test_logado_ve_seu_nome_e_o_botao_sair(cliente, banco):
     _entrar(cliente)
 
     html = _requisitar(cliente, "get", "/").get_data(as_text=True)
-    assert "Olá, Maria Teste" in html
+    assert "Maria Teste" in html   # nome no topo (a página inicial virou o dashboard, Issue #17)
     assert 'action="/sair"' in html
 
 

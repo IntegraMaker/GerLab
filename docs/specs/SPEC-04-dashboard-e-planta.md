@@ -55,3 +55,4 @@ Estudante, Servidor, Administrador (todos autenticados).
 
 - Depende de: SPEC-03. As ações do popover são habilitadas conforme cada SPEC posterior é implementada.
 - [Decisão] O item de menu "Plantas das salas" do protótipo leva a uma lista de salas para abrir a planta (equivalente ao dashboard em formato de lista).
+- [Decisão 2026-12-18, Issue #17] O dashboard é a página inicial (`/`). Os totais do topo são a soma dos cards mostrados, portanto acompanham os filtros. O filtro de status mostra as salas com pelo menos um equipamento naquele status (§7 cenário 1). O card não tem o botão "Ver planta" até a P-018. Os filtros usam GET (`?bloco=&status=`) e atualizam os cards via HTMX, funcionando também sem JavaScript.

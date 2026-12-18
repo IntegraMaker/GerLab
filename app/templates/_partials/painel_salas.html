@@ -1,0 +1,62 @@
+{# Totais + cards das salas (SPEC-04 RF-022). Usado na página inteira e, sozinho,
+   como resposta do HTMX quando os filtros mudam (Issue #17). #}
+{% macro total(rotulo, numero, icone, cor) -%}
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm p-3 h-100">
+      <div class="small fw-semibold {{ 'text-' ~ cor ~ '-emphasis' if cor else 'text-body-secondary' }}">
+        <i class="bi bi-{{ icone }}" aria-hidden="true"></i> {{ rotulo }}</div>
+      <div class="fs-2 fw-bold" data-total="{{ rotulo }}">{{ numero }}</div>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% set plural = {Status.VERDE: ("operacional", "operacionais"),
+                 Status.AMARELO: ("em manutenção", "em manutenção"),
+                 Status.VERMELHO: ("com falha", "com falha")} %}
+
+<div class="row g-3 mb-3">
+  {{ total("Salas ativas", painel.total_salas, "door-open", None) }}
+  {{ total("Operacionais", painel.total(Status.VERDE), "check-circle-fill", "success") }}
+  {{ total("Em manutenção", painel.total(Status.AMARELO), "wrench", "warning") }}
+  {{ total("Com falha", painel.total(Status.VERMELHO), "x-square-fill", "danger") }}
+</div>
+
+{% if painel.cards %}
+  <div class="row g-3">
+    {% for card in painel.cards %}
+      {% set pior = card.pior_status %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <article class="card shadow-sm h-100 overflow-hidden" aria-labelledby="sala-{{ card.sala.id }}">
+          <div class="{{ 'bg-' ~ (pior|rotulo_status)[2] if pior else 'bg-secondary-subtle' }}" style="height: 6px"></div>
+          <div class="card-body d-flex flex-column gap-2">
+            <div>
+              <h2 class="h5 fw-bold mb-0" id="sala-{{ card.sala.id }}">{{ card.sala.nome }}</h2>
+              <div class="small text-body-secondary">
+                {{ card.sala.bloco }} · {{ card.total }} equipamento{{ "s" if card.total != 1 }}</div>
+            </div>
+            {% if card.total %}
+              <div class="d-flex flex-wrap gap-2">
+                {% for st in [Status.VERDE, Status.AMARELO, Status.VERMELHO] %}
+                  {% set n = card.quantidade(st) %}
+                  {% if n %}
+                    {% set texto, icone, cor = st|rotulo_status %}
+                    <span class="badge rounded-pill bg-{{ cor }}-subtle text-{{ cor }}-emphasis fs-6 fw-semibold">
+                      <i class="bi bi-{{ icone }}" aria-hidden="true"></i>
+                      {{ n }} {{ plural[st][0] if n == 1 else plural[st][1] }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="small text-body-secondary mb-0">Nenhum equipamento cadastrado.</p>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card shadow-sm p-4 text-center text-body-secondary">
+    <p class="mb-2">Nenhuma sala encontrada com esses filtros.</p>
+    <div><a href="{{ url_for('main.inicio') }}">Limpar filtros</a></div>
+  </div>
+{% endif %}

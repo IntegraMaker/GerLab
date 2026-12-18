@@ -79,6 +79,9 @@
 | Categoria em uso: tela lista os itens e não mostra o botão Excluir; envio direto recusado com HTTP 409, sem alteração | RF-028, RN-003; P-016 (ALT-004) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
 | Redução de sala: equipamento "fora" quando x > largura ou y > comprimento (na medida exata ainda está dentro) | RF-006; P-016 (ALT-005) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
 | Foto de equipamento excluído permanece na pasta de imagens (exclusão lógica, restauração futura) | RN-002, RF-012; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Dashboard na página inicial `/` (substitui a área logada provisória); totais do topo somam os cards mostrados, portanto acompanham os filtros | RF-022, Decisão P10.2; P-017 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
+| Card de sala sem o botão "Ver planta" até a P-018 (a planta e o botão chegam juntos) | RF-022, RF-023; P-017, P-018 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
+| Filtros por GET (`?bloco=&status=`) com atualização dos cards via HTMX, sem recarregar; funcionam também sem JavaScript | RF-022; P-017 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |

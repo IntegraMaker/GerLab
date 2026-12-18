@@ -1,6 +1,67 @@
 {% extends "base.html" %}
+{% block titulo %}Laboratórios — GERLab{% endblock %}
+
 {% block conteudo %}
-{# Página provisória da área logada; o dashboard chega na Issue #17. #}
-<h1 class="h3">Olá, {{ current_user.nome }}!</h1>
-<p class="text-body-secondary">Você entrou no GERLab. O painel dos laboratórios chega nas próximas etapas.</p>
+{# Dashboard de laboratórios (SPEC-04 RF-022; Issue #17) #}
+{% set eh_admin = pode(current_user, Acao.GERENCIAR_CADASTROS) %}
+<div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+  <div class="me-auto">
+    <h1 class="h3 fw-bold mb-0">Laboratórios</h1>
+    <p class="text-body-secondary mb-0">Status dos equipamentos em todas as salas</p>
+  </div>
+  {% if eh_admin %}
+    <a class="btn btn-gerlab fw-bold" href="{{ url_for('admin.nova_sala') }}">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova sala
+    </a>
+  {% endif %}
+</div>
+
+{% if not painel.existe_sala %}
+  {# Estado vazio (UC05 FA1): o atalho "Nova sala" só para o Administrador #}
+  <div class="card shadow-sm p-4 text-center">
+    <i class="bi bi-door-closed fs-1 text-body-secondary" aria-hidden="true"></i>
+    <p class="fw-semibold mb-1">Nenhuma sala cadastrada ainda.</p>
+    {% if eh_admin %}
+      <p class="text-body-secondary mb-3">Cadastre a primeira sala para acompanhar os equipamentos.</p>
+      <div><a class="btn btn-gerlab fw-bold" href="{{ url_for('admin.nova_sala') }}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova sala</a></div>
+    {% else %}
+      <p class="text-body-secondary mb-0">Quando o Administrador cadastrar as salas, elas aparecem aqui.</p>
+    {% endif %}
+  </div>
+{% else %}
+  {# Filtros: GET comum (funciona sem JavaScript) + HTMX troca só o #painel ao mudar #}
+  <form method="get" action="{{ url_for('main.inicio') }}"
+        hx-get="{{ url_for('main.inicio') }}" hx-trigger="change" hx-target="#painel"
+        hx-push-url="true"
+        class="card shadow-sm px-3 py-2 mb-3 d-flex flex-row flex-wrap align-items-center gap-3">
+    <label class="d-flex align-items-center gap-2 fw-semibold mb-0">
+      Bloco
+      <select name="bloco" class="form-select fw-normal" style="width: auto">
+        <option value="">Todos os blocos</option>
+        {% for b in blocos %}
+          <option value="{{ b }}" {{ "selected" if b|lower == bloco_escolhido|lower }}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <fieldset class="d-flex flex-wrap gap-2 m-0">
+      <legend class="visually-hidden">Filtrar por status</legend>
+      <input type="radio" class="btn-check" name="status" id="status-todos" value=""
+             {{ "checked" if status_escolhido is none }}>
+      <label class="btn btn-sm btn-outline-success rounded-pill" for="status-todos">Todos</label>
+      {% for valor, st in filtros_status.items() %}
+        {% set texto, icone, cor = st|rotulo_status %}
+        <input type="radio" class="btn-check" name="status" id="status-{{ valor }}" value="{{ valor }}"
+               {{ "checked" if status_escolhido == st }}>
+        <label class="btn btn-sm btn-outline-{{ cor }} rounded-pill" for="status-{{ valor }}">
+          <i class="bi bi-{{ icone }}" aria-hidden="true"></i> {{ texto }}</label>
+      {% endfor %}
+    </fieldset>
+    <noscript><button type="submit" class="btn btn-sm btn-gerlab">Filtrar</button></noscript>
+  </form>
+
+  <div id="painel">
+    {% include "_partials/painel_salas.html" %}
+  </div>
+{% endif %}
 {% endblock %}
