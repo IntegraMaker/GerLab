@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}{{ "Editar" if periferico else "Novo" }} periférico — GERLab{% endblock %}
+
+{% block conteudo %}
+<form method="post" novalidate
+      class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 560px">
+  {{ formulario.hidden_tag() }}
+  <div>
+    <h1 class="h3 fw-bold mb-0">{{ "Editar periférico" if periferico else "Novo periférico" }}</h1>
+    <p class="text-body-secondary mb-0">
+      Ligado a <span class="fw-semibold">{{ equipamento.nome }}</span>
+      · Sala {{ equipamento.sala.nome }} — {{ equipamento.sala.bloco }}
+    </p>
+  </div>
+
+  <div>
+    {{ formulario.nome.label(class="form-label fw-semibold") }}
+    {{ formulario.nome(class="form-control" ~ (" is-invalid" if formulario.nome.errors else ""),
+                       maxlength=60, required=True, autofocus=True) }}
+    {% for e in formulario.nome.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+
+  <div>
+    {{ formulario.categoria.label(class="form-label fw-semibold") }}
+    {{ formulario.categoria(class="form-select" ~ (" is-invalid" if formulario.categoria.errors else ""), required=True) }}
+    {% for e in formulario.categoria.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-gerlab fw-bold">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.sala', sala_id=equipamento.sala_id) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

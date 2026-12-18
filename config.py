@@ -38,6 +38,9 @@ class Config:
     # Limite do pedido inteiro: a foto (IMAGEM_MAX_MB) + uma folga para os campos
     # de texto do formulário. Acima disso o Flask responde 413 sozinho.
     MAX_CONTENT_LENGTH = IMAGEM_MAX_MB * 1024 * 1024 + 256 * 1024
+    # Telas com foto (app/limites.py) aceitam pedidos maiores, para que a foto acima
+    # de IMAGEM_MAX_MB volte ao formulário com o texto mantido (decisão da Issue #16).
+    FORM_COM_FOTO_MAX_MB = 20
     PRIORIDADES = ("Baixa", "Média", "Alta")
 
     # Endereço do site usado nos links dos e-mails (Issue #10).

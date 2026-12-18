@@ -16,6 +16,17 @@
   {{ formulario.hidden_tag() }}
   <h1 class="h3 fw-bold mb-0">{{ "Editar sala" if sala else "Nova sala" }}</h1>
 
+  {% for aviso in avisos or [] %}
+    <div class="alert alert-danger mb-0" role="alert">
+      {{ aviso }}
+      {% if fora %}
+        <ul class="mb-0 mt-1">
+          {% for e in fora %}<li>{{ e.nome }} — posição {{ metros(e.pos_x) }} × {{ metros(e.pos_y) }} m</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endfor %}
+
   {{ campo(formulario.nome, 60, required=True, autofocus=True) }}
   {{ campo(formulario.bloco, 30, required=True, placeholder="Ex.: Bloco C") }}
 

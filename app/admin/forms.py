@@ -1,6 +1,6 @@
 """Formulários do Administrador. As regras ficam em app/services/ (o formulário só leva os dados)."""
 from flask_wtf import FlaskForm
-from wtforms import RadioField, StringField, TextAreaField
+from wtforms import BooleanField, FileField, RadioField, SelectField, StringField, TextAreaField
 
 from app.domain.icones import ICONES
 
@@ -21,3 +21,24 @@ class FormularioSala(FlaskForm):
     largura = StringField("Largura (m)")
     comprimento = StringField("Comprimento (m)")
     observacoes = TextAreaField("Observações (opcional)")
+
+
+class FormularioEquipamento(FlaskForm):
+    nome = StringField("Nome")
+    # As opções (categorias do tipo equipamento) são preenchidas na rota.
+    categoria = SelectField("Categoria", validate_choice=False)
+    descricao = TextAreaField("Descrição (opcional)")
+    localizacao = StringField("Localização / bancada (opcional)")
+    observacoes = TextAreaField("Observações (opcional)")
+    foto = FileField("Foto (opcional)")
+    remover_foto = BooleanField("Remover a foto atual")
+
+
+class FormularioPeriferico(FlaskForm):
+    nome = StringField("Nome")
+    # As opções (categorias do tipo periférico) são preenchidas na rota.
+    categoria = SelectField("Categoria", validate_choice=False)
+
+
+class FormularioConfirmacao(FlaskForm):
+    """Só leva o token CSRF: usado nas telas "Excluir?"."""

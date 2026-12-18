@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}{{ "Editar" if equipamento else "Novo" }} equipamento — GERLab{% endblock %}
+
+{% macro campo(f, maximo=None, ajuda=None) -%}
+  <div>
+    {{ f.label(class="form-label fw-semibold") }}
+    {{ f(class="form-control" ~ (" is-invalid" if f.errors else ""), maxlength=maximo, **kwargs) }}
+    {% if ajuda %}<div class="form-text">{{ ajuda }}</div>{% endif %}
+    {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% block conteudo %}
+<form method="post" enctype="multipart/form-data" novalidate
+      class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 720px">
+  {{ formulario.hidden_tag() }}
+  <div>
+    <h1 class="h3 fw-bold mb-0">{{ "Editar equipamento" if equipamento else "Novo equipamento" }}</h1>
+    <p class="text-body-secondary mb-0">Sala {{ sala.nome }} — {{ sala.bloco }}</p>
+  </div>
+
+  {% for aviso in avisos %}
+    <div class="alert alert-danger mb-0" role="alert">{{ aviso }}</div>
+  {% endfor %}
+
+  {{ campo(formulario.nome, 60, required=True, autofocus=True) }}
+
+  <div>
+    {{ formulario.categoria.label(class="form-label fw-semibold") }}
+    {{ formulario.categoria(class="form-select" ~ (" is-invalid" if formulario.categoria.errors else ""), required=True) }}
+    {% for e in formulario.categoria.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+
+  {{ campo(formulario.descricao, 500, rows=2) }}
+  {{ campo(formulario.localizacao, 100, "Só informativo. Ex.: Bancada 3, fileira da janela") }}
+  {{ campo(formulario.observacoes, 5000, rows=3) }}
+
+  <div>
+    {{ formulario.foto.label(class="form-label fw-semibold") }}
+    {% if equipamento and equipamento.foto %}
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <img src="{{ url_for('main.imagem', nome=equipamento.foto) }}" alt="Foto atual de {{ equipamento.nome }}"
+             class="rounded border" style="width: 96px; height: 96px; object-fit: cover">
+        <div class="form-check">
+          {{ formulario.remover_foto(class="form-check-input") }}
+          {{ formulario.remover_foto.label(class="form-check-label") }}
+        </div>
+      </div>
+    {% endif %}
+    {{ formulario.foto(class="form-control" ~ (" is-invalid" if formulario.foto.errors else ""),
+                       accept="image/jpeg,image/png") }}
+    <div class="form-text">
+      JPG ou PNG, até {{ imagem_max_mb }} MB{% if equipamento and equipamento.foto %}; uma foto nova substitui a atual{% endif %}.
+      <strong><i class="bi bi-person-x" aria-hidden="true"></i> Não fotografe pessoas</strong> — só o equipamento.
+    </div>
+    {% for e in formulario.foto.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-gerlab fw-bold">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.sala', sala_id=sala.id) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -69,6 +69,16 @@
 | Checagem "reduzir sala deixando equipamento fora" entregue na P-016 | RF-006; ALT-005; P-014, P-016 | Decisão (aprovada pelo estudante em 2026-12-16, Issue #14) |
 | P-015 testa o envio (400/413) com uma rota que só existe durante o pytest; o app ganha só o serviço, a rota autenticada de leitura e as páginas de erro 400/413 (limite e formatos) | RF-012; P-015 | Decisão (aprovada pelo estudante em 2026-12-16, Issue #15) |
 | "Texto do formulário mantido" no envio acima de 5 MB é tratado em cada tela com foto (P-016 em diante), não na P-015 | RF-012; SPEC-03 §8 cenário 4; P-015, P-016 | Decisão (aprovada pelo estudante em 2026-12-16, Issue #15) |
+| Equipamento novo é posicionado automaticamente na primeira célula livre da grade de 0,5 m (sem campos X/Y no cadastro); mover fica na P-021 | RF-007, RF-010; P-016, P-021 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Até a planta (P-018), equipamentos e periféricos são listados e gerenciados na página da sala | RF-007; P-016, P-018 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| P-016 entregue em três etapas: (1) equipamento com foto e limite de 200; (2) periféricos; (3) exclusões em cascata e checagens ALT-004/ALT-005 | P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Formulário de equipamento aceita pedido de até 20 MB: foto entre 5 e 20 MB volta ao formulário com o texto mantido e erro 413; acima de 20 MB, página 413 geral. Sem JavaScript | RF-012; SPEC-03 §8 cenário 4; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Equipamento: nome obrigatório até 60; descrição até 500, observações até 5000 (`OBSERVACAO_MAX_CARACTERES`) e localização até 100, opcionais. Na edição, a foto pode ser trocada ou removida | RF-007, RF-012; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Sala sem nenhuma célula de 0,5 m livre recusa novo equipamento com a mensagem "Não há espaço livre na planta desta sala para mais um equipamento." | RF-010; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Periférico: nome obrigatório até 60 e categoria do tipo periférico; na edição mudam só nome e categoria (não troca de equipamento); exclusão de periférico e equipamento na Etapa 3 | RF-007; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Categoria em uso: tela lista os itens e não mostra o botão Excluir; envio direto recusado com HTTP 409, sem alteração | RF-028, RN-003; P-016 (ALT-004) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Redução de sala: equipamento "fora" quando x > largura ou y > comprimento (na medida exata ainda está dentro) | RF-006; P-016 (ALT-005) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Foto de equipamento excluído permanece na pasta de imagens (exclusão lógica, restauração futura) | RN-002, RF-012; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |

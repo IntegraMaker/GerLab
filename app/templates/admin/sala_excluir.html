@@ -10,7 +10,22 @@
     <strong>{{ sala.nome }}</strong> — {{ sala.bloco }}
     ({{ metros(sala.largura_m) }} × {{ metros(sala.comprimento_m) }} m)
   </p>
-  {# Equipamentos e periféricos afetados passam a ser listados aqui na Issue #16 (RF-011). #}
+  {% if afetados %}
+    <div>
+      <p class="fw-semibold mb-1">Também serão excluídos {{ afetados|length }} equipamento(s) e seus periféricos:</p>
+      <ul class="mb-0">
+        {% for e, perifericos in afetados %}
+          <li>{{ e.nome }} <span class="text-body-secondary">· {{ e.categoria.nome }}</span>
+            {% if perifericos %}
+              <ul>{% for p in perifericos %}<li>{{ p.nome }} <span class="text-body-secondary">· {{ p.categoria.nome }}</span></li>{% endfor %}</ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <p class="mb-0">Esta sala não tem equipamentos.</p>
+  {% endif %}
   <p class="mb-0 text-body-secondary">A sala sai da lista e o nome fica livre neste bloco.
     O registro fica guardado no histórico.</p>
   <div class="d-flex gap-2">

@@ -12,3 +12,5 @@ from app.models.solicitacao_admin import EstadoSolicitacaoAdmin, SolicitacaoAdmi
 from app.models.token import TipoToken, Token  # noqa: F401
 from app.models.categoria import Categoria, TipoCategoria  # noqa: F401
 from app.models.sala import Sala  # noqa: F401
+from app.models.equipamento import Equipamento, StatusEquipamento  # noqa: F401
+from app.models.periferico import Periferico  # noqa: F401

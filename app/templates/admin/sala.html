@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titulo %}{{ sala.nome }} — GERLab{% endblock %}
+
+{% block conteudo %}
+<nav aria-label="Caminho" class="small mb-2">
+  <a href="{{ url_for('admin.salas') }}">Salas</a> › {{ sala.nome }}
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h3 fw-bold mb-0 me-auto">{{ sala.nome }}
+    <span class="fs-6 fw-normal text-body-secondary">— {{ sala.bloco }}</span></h1>
+  <a class="btn btn-outline-secondary" href="{{ url_for('admin.editar_sala', sala_id=sala.id) }}">Editar sala</a>
+  <a class="btn btn-gerlab fw-bold" href="{{ url_for('admin.novo_equipamento', sala_id=sala.id) }}">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo equipamento
+  </a>
+</div>
+<p class="text-body-secondary mb-3">
+  {{ metros(sala.largura_m) }} × {{ metros(sala.comprimento_m) }} m ·
+  {{ equipamentos|length }} de {{ limite }} equipamentos
+  {% if sala.observacoes %}· {{ sala.observacoes }}{% endif %}
+</p>
+
+{% if equipamentos %}
+  <div class="card shadow-sm table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th scope="col">Equipamento</th><th scope="col">Status</th>
+            <th scope="col">Localização</th><th scope="col">Foto</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th></tr>
+      </thead>
+      <tbody>
+        {% for e in equipamentos %}
+          {% set texto, icone, cor = e.rotulo_status %}
+          <tr>
+            <td>
+              <i class="bi bi-{{ e.categoria.icone }} fs-4 align-middle me-1" aria-hidden="true"></i>
+              <span class="fw-semibold">{{ e.nome }}</span>
+              <span class="small text-body-secondary">· {{ e.categoria.nome }}</span>
+              {% if e.descricao %}<div class="small text-body-secondary">{{ e.descricao }}</div>{% endif %}
+              {% set lista = perifericos.get(e.id, []) %}
+              {% if lista %}
+                <ul class="list-unstyled small mb-0 mt-1 ms-4" aria-label="Periféricos de {{ e.nome }}">
+                  {% for p in lista %}
+                    <li>
+                      <i class="bi bi-{{ p.categoria.icone }}" aria-hidden="true"></i>
+                      {{ p.nome }} <span class="text-body-secondary">· {{ p.categoria.nome }}</span>
+                      <a class="ms-1" href="{{ url_for('admin.editar_periferico', periferico_id=p.id) }}">
+                        Editar<span class="visually-hidden"> {{ p.nome }}</span></a>
+                      <a class="ms-1 link-danger" href="{{ url_for('admin.excluir_periferico', periferico_id=p.id) }}">
+                        Excluir<span class="visually-hidden"> {{ p.nome }}</span></a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </td>
+            <td class="text-nowrap">
+              <span class="badge text-bg-{{ cor }}"><i class="bi bi-{{ icone }}" aria-hidden="true"></i> {{ texto }}</span>
+            </td>
+            <td class="small">{{ e.localizacao }}</td>
+            <td>
+              {% if e.foto %}
+                <img src="{{ url_for('main.imagem', nome=e.foto) }}" alt="Foto de {{ e.nome }}"
+                     class="rounded border" style="width: 56px; height: 56px; object-fit: cover">
+              {% else %}<span class="small text-body-secondary">—</span>{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_equipamento', equipamento_id=e.id) }}">
+                Editar<span class="visually-hidden"> {{ e.nome }}</span></a>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.novo_periferico', equipamento_id=e.id) }}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Periférico<span class="visually-hidden"> para {{ e.nome }}</span></a>
+              <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.excluir_equipamento', equipamento_id=e.id) }}">
+                Excluir<span class="visually-hidden"> {{ e.nome }}</span></a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card shadow-sm p-4 text-center text-body-secondary">Nenhum equipamento nesta sala.</div>
+{% endif %}
+{% endblock %}

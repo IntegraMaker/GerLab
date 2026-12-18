@@ -101,7 +101,7 @@ Testes automatizados da Issue #11 (suíte com 299 testes aprovados em 2026-12-02
 - Data: 2026-12-03
 - Solicitante: proposta do agente ao iniciar a Issue #13 (dependência entre Issues)
 - Aprovador: estudante responsável pelo GERLab
-- Status: Aprovada
+- Status: Implementada
 
 ### Solicitação original
 Não houve pedido externo. Ao ler a #13, o agente notou que o teste 2 da P-013 ("categoria em uso não é excluída e lista os itens") precisa de equipamentos e periféricos, que só existem na P-016 (que depende das salas da P-014). O estudante escolheu a opção "Mover para a #16".
@@ -127,13 +127,13 @@ PLAN §5, P-013, teste 2: "categoria em uso não é excluída e lista os itens".
 - Testes: P-013 teste 2 novo; P-016 teste 4 = "excluir categoria usada por equipamento ou periférico ativo → recusado com a lista".
 
 ### Validação
-Pendente (testes automatizados das Issues #13 e #16).
+Teste 2 da #13: suíte com 348 testes aprovados (commit 4031da8). Teste 4 da #16: `tests/test_exclusoes_servico.py` e `tests/test_exclusoes_tela.py` (categoria de equipamento e de periférico em uso → recusada com a lista; envio direto → 409 sem alteração); suíte com 480 testes aprovados em 2026-12-18. Testado pelo estudante no navegador.
 
 ## ALT-005 — Regra "reduzir sala deixando equipamento fora" passa a ser entregue na #16
 - Data: 2026-12-16
 - Solicitante: proposta do agente ao iniciar a Issue #14 (dependência entre Issues)
 - Aprovador: estudante responsável pelo GERLab
-- Status: Aprovada
+- Status: Implementada
 
 ### Solicitação original
 Não houve pedido externo. Ao ler a #14, o agente notou que a regra de RF-006 "reduzir dimensões deixando equipamento fora → recusado, listando os itens a reposicionar" (UC13 FE2; cenário 1 da SPEC-03 §8) não estava em nenhum item do PLAN e precisa de equipamentos posicionados, que só existem na P-016. O estudante escolheu a opção "Passar para a #16".
@@ -158,4 +158,4 @@ A regra constava apenas na SPEC-03 (RF-006, UC13 FE2, §8 cenário 1), sem Issue
 - Testes: P-016 teste 5 = "editar sala 12 × 8 para 5 × 5 com equipamento em (10, 6) → recusado listando o equipamento".
 
 ### Validação
-Pendente (testes automatizados da Issue #16).
+Teste 5 da #16: `tests/test_exclusoes_servico.py` (sala 12 × 8 com equipamento em (10; 6) reduzida para 5 × 5 → recusada listando o equipamento; redução sem deixar ninguém fora → aceita) e `tests/test_exclusoes_tela.py`; suíte com 480 testes aprovados em 2026-12-18. Testado pelo estudante no navegador.

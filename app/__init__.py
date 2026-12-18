@@ -22,6 +22,10 @@ def create_app(nome_config=None):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    # Antes do CSRF: ele já lê o formulário, e o limite das telas com foto
+    # precisa estar ajustado antes dessa leitura (app/limites.py).
+    from app.limites import registrar_limites
+    registrar_limites(app)
     csrf.init_app(app)
     login_manager.init_app(app)
 

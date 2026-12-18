@@ -57,6 +57,17 @@ def nome_valido(nome):
     return bool(_NOME_VALIDO.fullmatch(nome or ""))
 
 
+def apagar(nome):
+    """Apaga uma foto que deixou de ser usada (trocada ou removida). Chamar DEPOIS do commit.
+    Nome estranho ou arquivo que já não existe: não faz nada."""
+    if not nome_valido(nome):
+        return
+    try:
+        os.remove(os.path.join(current_app.config["IMAGEM_DIR"], nome))
+    except FileNotFoundError:
+        pass
+
+
 # --- Ajudantes ---------------------------------------------------------------------
 
 def _abrir(dados):

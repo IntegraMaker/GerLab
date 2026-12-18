@@ -10,11 +10,20 @@
     <strong>{{ categoria.nome }}</strong>
     ({{ "Equipamento" if categoria.tipo.name == "EQUIPAMENTO" else "Periférico" }})
   </p>
-  <p class="mb-0 text-body-secondary">A categoria sai da lista e o nome fica livre para uma nova.
-    O registro fica guardado no histórico.</p>
-  <div class="d-flex gap-2">
-    <button type="submit" class="btn btn-danger fw-bold">Excluir</button>
-    <a class="btn btn-outline-secondary" href="{{ url_for('admin.categorias') }}">Desistir</a>
-  </div>
+  {% if em_uso %}
+    <div class="alert alert-warning mb-0" role="alert">
+      <p class="fw-semibold mb-1">Esta categoria não pode ser excluída: {{ em_uso|length }} item(ns) a usam.
+        Troque a categoria deles ou exclua-os antes.</p>
+      <ul class="mb-0">{% for item in em_uso %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+    <div><a class="btn btn-outline-secondary" href="{{ url_for('admin.categorias') }}">Voltar</a></div>
+  {% else %}
+    <p class="mb-0 text-body-secondary">A categoria sai da lista e o nome fica livre para uma nova.
+      O registro fica guardado no histórico.</p>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-danger fw-bold">Excluir</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin.categorias') }}">Desistir</a>
+    </div>
+  {% endif %}
 </form>
 {% endblock %}

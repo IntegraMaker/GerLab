@@ -4,7 +4,8 @@ Nenhuma função faz commit: quem chama (a rota) confirma tudo de uma vez,
 junto com o registro de auditoria (SPEC-01 RN-001/RF-016).
 Quem pode usar (só Administrador) é conferido na rota, pelo @exige.
 
-A checagem "categoria em uso não é excluída" chega na Issue #16 (ALT-004).
+Issue #16, Etapa 3 (ALT-004): categoria em uso por equipamento ou periférico ativo
+não é excluída; quem chama recebe a lista dos itens que a usam.
 """
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -12,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from app.domain.auditoria import registrar_evento
 from app.domain.icones import icone_valido
 from app.extensions import db
-from app.models import Categoria, TipoCategoria
+from app.models import Categoria, Equipamento, Periferico, Sala, TipoCategoria
 from app.models.categoria import NOME_MAX
 
 MSG_NOME_REPETIDO = "Já existe uma categoria com este nome."
@@ -62,10 +63,45 @@ def editar(autor, categoria, nome, icone):
     return {}
 
 
+def em_uso(categoria):
+    """Itens ativos que usam a categoria, como texto para a tela (RF-028).
+
+    Ex.: "PC-01 — Lab 1 (Bloco C)" ou "Mouse USB — em PC-01, Lab 1 (Bloco C)".
+    """
+    if categoria.tipo == TipoCategoria.EQUIPAMENTO:
+        linhas = db.session.execute(
+            db.select(Equipamento.nome, Sala.nome, Sala.bloco)
+            .join(Sala, Equipamento.sala_id == Sala.id)
+            .where(Equipamento.categoria_id == categoria.id)
+            .order_by(func.lower(Sala.nome), func.lower(Equipamento.nome))
+        ).all()
+        return [f"{item} — {sala} ({bloco})" for item, sala, bloco in linhas]
+    linhas = db.session.execute(
+        db.select(Periferico.nome, Equipamento.nome, Sala.nome, Sala.bloco)
+        .join(Equipamento, Periferico.equipamento_id == Equipamento.id)
+        .join(Sala, Equipamento.sala_id == Sala.id)
+        .where(Periferico.categoria_id == categoria.id)
+        .order_by(func.lower(Sala.nome), func.lower(Equipamento.nome), func.lower(Periferico.nome))
+    ).all()
+    return [f"{item} — em {equipamento}, {sala} ({bloco})" for item, equipamento, sala, bloco in linhas]
+
+
 def excluir(autor, categoria):
-    """Exclusão lógica (RN-002), depois da tela de confirmação. O nome fica livre."""
+    """Exclusão lógica (RN-002), depois da tela de confirmação. O nome fica livre.
+
+    Se a categoria estiver em uso, nada muda e devolve a lista dos itens (ALT-004);
+    se excluiu, devolve [].
+    """
+    # Trava a linha: um item cadastrado ao mesmo tempo com esta categoria espera
+    # (services/equipamentos.categoria_travada) e só então é conferido.
+    db.session.execute(db.select(Categoria.id).where(Categoria.id == categoria.id)
+                       .with_for_update())
+    itens = em_uso(categoria)
+    if itens:
+        return itens
     categoria.excluir(autor)
     registrar_evento(autor, "Categoria", categoria.id, "EXCLUIR", anterior=_foto(categoria))
+    return []
 
 
 # --- Ajudantes ---------------------------------------------------------------------
