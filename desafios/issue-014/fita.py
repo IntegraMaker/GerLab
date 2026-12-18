@@ -12,6 +12,8 @@ def ler_medida(texto):
               ler_medida("abc") -> None;    ler_medida("0") -> None;
               ler_medida("100,01") -> None.
     """
+    if not isinstance(texto, str):
+        return None
 
     texto = texto.strip()
     if not texto:
