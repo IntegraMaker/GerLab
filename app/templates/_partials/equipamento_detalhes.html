@@ -1,0 +1,41 @@
+{# Painel do equipamento escolhido na planta (SPEC-04 RF-023; Issue #18).
+   Só mostra ações que já existem e que o perfil pode usar. #}
+{% if detalhes %}
+  {% set e = detalhes.equipamento %}
+  {% set texto, icone, cor = e.rotulo_status %}
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <i class="bi bi-{{ e.categoria.icone }} fs-3" aria-hidden="true"></i>
+    <div class="text-break">
+      <h2 class="h5 fw-bold mb-0">{{ e.nome }}</h2>
+      <div class="small text-body-secondary">{{ e.categoria.nome }}{% if e.localizacao %} · {{ e.localizacao }}{% endif %}</div>
+    </div>
+  </div>
+  <p class="mb-3"><span class="badge rounded-pill bg-{{ cor }}-subtle text-{{ cor }}-emphasis fs-6">
+    <i class="bi bi-{{ icone }}" aria-hidden="true"></i>
+    {{ texto }}{% if detalhes.aguardando_triagem %} · aguardando triagem{% endif %}</span></p>
+
+  <h3 class="small fw-bold text-body-secondary mb-1">Periféricos</h3>
+  {% if detalhes.perifericos %}
+    <ul class="list-unstyled mb-3">
+      {% for p in detalhes.perifericos %}
+        <li class="text-break"><i class="bi bi-{{ p.categoria.icone }}" aria-hidden="true"></i> {{ p.nome }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mb-3">Nenhum periférico.</p>
+  {% endif %}
+
+  <h3 class="small fw-bold text-body-secondary mb-1">Última ocorrência</h3>
+  <p class="mb-0">Nenhuma ocorrência registrada.</p>
+
+  {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_equipamento', equipamento_id=e.id) }}">Editar</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.novo_periferico', equipamento_id=e.id) }}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Periférico</a>
+      <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.excluir_equipamento', equipamento_id=e.id) }}">Excluir</a>
+    </div>
+  {% endif %}
+{% else %}
+  <p class="mb-0">Este equipamento não está mais nesta sala. Recarregue a página para atualizar a planta.</p>
+{% endif %}

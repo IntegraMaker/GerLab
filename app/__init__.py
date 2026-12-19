@@ -40,6 +40,9 @@ def create_app(nome_config=None):
     from app.notifications import bp as notifications_bp
     app.register_blueprint(notifications_bp)
 
+    from app.labs import bp as labs_bp
+    app.register_blueprint(labs_bp)
+
     from app.admin import bp as admin_bp
     app.register_blueprint(admin_bp)
 

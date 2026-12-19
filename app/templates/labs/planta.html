@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block titulo %}Planta de {{ sala.nome }} — GERLab{% endblock %}
+
+{% macro medida(valor) %}{{ ("%.2f"|format(valor)).replace(".", ",") }}{% endmacro %}
+{% set legenda = {"VERDE": "check-lg", "AMARELO": "wrench", "VERMELHO": "x-lg"} %}
+
+{% block conteudo %}
+{# Planta em escala (SPEC-04 RF-023, RNF-002; Issue #18). Zoom e arrastar: Issue #19 #}
+<nav aria-label="Caminho" class="small mb-2">
+  <a href="{{ url_for('main.inicio') }}">Laboratórios</a> › {{ sala.nome }}
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="me-auto">
+    <h1 class="h3 fw-bold mb-0">{{ sala.nome }}</h1>
+    <p class="text-body-secondary mb-0">{{ sala.bloco }} · {{ medida(sala.largura_m) }} m × {{ medida(sala.comprimento_m) }} m ·
+      {{ equipamentos|length }} equipamento{{ "s" if equipamentos|length != 1 }}</p>
+  </div>
+  {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.sala', sala_id=sala.id) }}">Gerenciar sala</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <section class="col-12 col-lg-8" aria-labelledby="titulo-planta">
+    <div class="card shadow-sm p-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h2 class="h6 fw-bold mb-0 me-auto" id="titulo-planta">Planta baixa</h2>
+        <ul class="list-inline small mb-0" aria-label="Legenda">
+          <li class="list-inline-item"><i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> Operacional</li>
+          <li class="list-inline-item"><i class="bi bi-wrench text-warning-emphasis" aria-hidden="true"></i> Em manutenção</li>
+          <li class="list-inline-item"><i class="bi bi-x-square-fill text-danger" aria-hidden="true"></i> Falha</li>
+        </ul>
+      </div>
+
+      {# 1 unidade do viewBox = 1 metro. O navegador amplia sem distorcer. #}
+      <svg id="planta" class="gerlab-planta" role="group" aria-labelledby="titulo-planta"
+           viewBox="0 0 {{ sala.largura_m|float }} {{ sala.comprimento_m|float }}">
+        <rect class="piso" width="{{ sala.largura_m|float }}" height="{{ sala.comprimento_m|float }}"/>
+        {% for e in equipamentos %}
+          {% set rotulo = e.categoria.nome ~ " " ~ e.nome ~ ", " ~ e.rotulo_status[0] %}
+          {# O desenho tem 0,45 m (menos que a distância mínima de 0,5 m, então não se sobrepõe)
+             e o centro dele fica exatamente em (pos_x, pos_y). #}
+          <a class="equipamento status-{{ e.status.name|lower }}" tabindex="0" aria-label="{{ rotulo }}"
+             href="{{ url_for('labs.planta', sala_id=sala.id, equipamento=e.id) }}"
+             hx-get="{{ url_for('labs.detalhes_equipamento', equipamento_id=e.id) }}" hx-target="#detalhes"
+             {% if detalhes and detalhes.equipamento.id == e.id %}aria-current="true"{% endif %}
+             transform="translate({{ e.pos_x|float }} {{ e.pos_y|float }}) scale(0.01)">
+            <title>{{ rotulo }}</title>
+            <rect class="fundo" x="-22.5" y="-22.5" width="45" height="45" rx="6"/>
+            <text class="icone" x="-2.5" y="14.5" font-size="32">{{ e.categoria.icone|codigo_icone }}</text>
+            {% if e.status.name == "VERMELHO" %}
+              <rect class="selo" x="7.5" y="-21.5" width="14" height="14"/>
+            {% else %}
+              <circle class="selo" cx="14.5" cy="-14.5" r="7"/>
+            {% endif %}
+            <text class="icone marca" x="14.5" y="-11" font-size="9">{{ legenda[e.status.name]|codigo_icone }}</text>
+          </a>
+        {% endfor %}
+      </svg>
+
+      {% if equipamentos %}
+        <p class="small text-body-secondary mt-3 mb-0">Dica: use Tab para percorrer os equipamentos e Enter para ver os detalhes.</p>
+      {% else %}
+        <p class="text-body-secondary text-center mt-3 mb-0">Nenhum equipamento nesta sala.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="col-12 col-lg-4 d-flex flex-column gap-3">
+    <section id="detalhes" class="card shadow-sm p-3" aria-label="Equipamento selecionado" aria-live="polite">
+      {% if mostrar_detalhes %}
+        {% include "_partials/equipamento_detalhes.html" %}
+      {% else %}
+        <p class="text-body-secondary mb-0">Escolha um equipamento na planta para ver os detalhes.</p>
+      {% endif %}
+    </section>
+    <section class="card shadow-sm p-3" aria-labelledby="titulo-observacoes">
+      <h2 class="h6 fw-bold" id="titulo-observacoes">Observações da sala</h2>
+      <p class="mb-0 text-break" style="white-space: pre-line">{{ sala.observacoes or "Nenhuma observação." }}</p>
+    </section>
+    <section class="card shadow-sm p-3" aria-labelledby="titulo-ocorrencias">
+      <h2 class="h6 fw-bold" id="titulo-ocorrencias">Ocorrências recentes</h2>
+      <p class="mb-0">Nenhuma ocorrência registrada.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/planta.js') }}"></script>{% endblock %}

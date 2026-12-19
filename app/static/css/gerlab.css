@@ -50,3 +50,18 @@
 .gerlab-cadastro:not(:has([value="academico.ifpb.edu.br"]:checked)) .gerlab-so-estudante {
   display: none !important;
 }
+
+/* Planta da sala (Issue #18). Dentro do SVG as medidas são em metros;
+   cada equipamento é desenhado em centímetros (scale 0.01). */
+.gerlab-planta { display: block; width: 100%; height: auto; max-height: 75vh; overflow: visible; }
+.gerlab-planta .piso { fill: #F7F9F8; stroke: #5B6762; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.gerlab-planta .equipamento { cursor: pointer; text-decoration: none; outline: none; color: var(--gerlab-verde); }
+.gerlab-planta .status-amarelo { color: #8A5A00; }
+.gerlab-planta .status-vermelho { color: #A61B1B; }
+.gerlab-planta .fundo { fill: #FFFFFF; stroke: currentColor; stroke-width: 1.5; }
+.gerlab-planta .equipamento[aria-current] .fundo { fill: var(--gerlab-verde-claro); stroke-width: 3; }
+.gerlab-planta .equipamento:focus-visible .fundo { stroke: #0B5ED7; stroke-width: 4; }
+.gerlab-planta text { text-anchor: middle; fill: #1C2421; }
+.gerlab-planta .icone { font-family: "bootstrap-icons"; }
+.gerlab-planta .selo { fill: currentColor; stroke: #FFFFFF; stroke-width: 1.5; }
+.gerlab-planta .marca { fill: #FFFFFF; }

@@ -82,6 +82,9 @@
 | Dashboard na página inicial `/` (substitui a área logada provisória); totais do topo somam os cards mostrados, portanto acompanham os filtros | RF-022, Decisão P10.2; P-017 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
 | Card de sala sem o botão "Ver planta" até a P-018 (a planta e o botão chegam juntos) | RF-022, RF-023; P-017, P-018 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
 | Filtros por GET (`?bloco=&status=`) com atualização dos cards via HTMX, sem recarregar; funcionam também sem JavaScript | RF-022; P-017 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
+| Detalhes do equipamento (o "popover") num painel ao lado da planta, como no protótipo; em tela pequena, abaixo dela | RF-023; P-018 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
+| Rótulo "Falha · aguardando triagem" pronto e testado com simulação; a consulta real (`tem_solicitacao_pendente`, em `app/services/planta.py`) é ligada na P-028 | RF-023, Decisão P10.4; P-018, P-028 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
+| "Última ocorrência" e "Ocorrências recentes" mostram "Nenhuma ocorrência registrada." até a P-025 | RF-023; P-018, P-025 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |

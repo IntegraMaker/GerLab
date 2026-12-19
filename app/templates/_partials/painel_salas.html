@@ -49,6 +49,9 @@
             {% else %}
               <p class="small text-body-secondary mb-0">Nenhum equipamento cadastrado.</p>
             {% endif %}
+            <a class="mt-auto fw-semibold" href="{{ url_for('labs.planta', sala_id=card.sala.id) }}">
+              Ver planta<span class="visually-hidden"> de {{ card.sala.nome }}</span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </div>
         </article>
       </div>
