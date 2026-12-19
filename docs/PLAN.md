@@ -85,6 +85,7 @@
 | Detalhes do equipamento (o "popover") num painel ao lado da planta, como no protótipo; em tela pequena, abaixo dela | RF-023; P-018 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
 | Rótulo "Falha · aguardando triagem" pronto e testado com simulação; a consulta real (`tem_solicitacao_pendente`, em `app/services/planta.py`) é ligada na P-028 | RF-023, Decisão P10.4; P-018, P-028 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
 | "Última ocorrência" e "Ocorrências recentes" mostram "Nenhuma ocorrência registrada." até a P-025 | RF-023; P-018, P-025 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
+| Tamanho do ícone por equipamento (Pequeno 0,45 m, Médio 0,90 m, Grande 1,35 m), entregue junto com o arrastar; recusa se cobrir vizinho ou sair da sala | RF-009; ALT-006; P-021 | Decisão (aprovada pelo estudante em 2026-12-19) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |
@@ -260,7 +261,7 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 - Testes: (1) eventos em ordem cronológica; (2) inclui movimentação entre salas; (3) equipamento excluído → 404 para não Administrador.
 
 **P-021 — Mover na sala** (SPEC-05)
-- Testes: (1) posição válida gravada em metros com log; (2) fora da sala ou sobreposta → recusada, posição mantida; (3) Estudante → 403; (4) formulário de coordenadas funciona sem JS.
+- Testes: (1) posição válida gravada em metros com log; (2) fora da sala ou sobreposta → recusada, posição mantida; (3) Estudante → 403; (4) formulário de coordenadas funciona sem JS; (5) mudar o tamanho do ícone com espaço livre → gravado com log, e cobrindo vizinho ou saindo da sala → recusado, tamanho mantido; (6) Estudante muda o tamanho → 403 *[ALT-006]*.
 
 **P-022 — Mover entre salas e transferir periférico** (SPEC-05)
 - Testes: (1) equipamento leva periféricos e mantém chamado/histórico; (2) posição livre proposta não sobrepõe; (3) sala no limite ou excluída não é destino; (4) periférico transferido muda de sala.

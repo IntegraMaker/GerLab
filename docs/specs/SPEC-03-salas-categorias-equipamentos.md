@@ -83,3 +83,4 @@ Todas as entidades acima têm marcação de exclusão lógica (quem excluiu, qua
 - [Decisão 2026-12-18, Issue #16] Categoria em uso: a tela de exclusão lista os itens ativos que a usam e não oferece o botão Excluir; um envio direto do formulário é recusado com HTTP 409 (conflito, como em RN-003), sem alteração.
 - [Decisão 2026-12-18, Issue #16] Redução de sala (RF-006, UC13 FE2): um equipamento fica "fora" quando sua posição passa da nova medida (x maior que a largura ou y maior que o comprimento); posição exatamente igual à medida ainda conta como dentro.
 - [Decisão 2026-12-18, Issue #16] A foto de um equipamento excluído continua guardada na pasta de imagens, pois a exclusão é lógica (RN-002) e prepara a futura restauração.
+- *[ALT-006, 2026-12-19]* A partir da P-021, equipamento novo nasce com ícone Pequeno, e a busca pela primeira célula livre considera o tamanho dos ícones já existentes (SPEC-05 RF-009).

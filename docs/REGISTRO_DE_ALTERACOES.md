@@ -159,3 +159,36 @@ A regra constava apenas na SPEC-03 (RF-006, UC13 FE2, §8 cenário 1), sem Issue
 
 ### Validação
 Teste 5 da #16: `tests/test_exclusoes_servico.py` (sala 12 × 8 com equipamento em (10; 6) reduzida para 5 × 5 → recusada listando o equipamento; redução sem deixar ninguém fora → aceita) e `tests/test_exclusoes_tela.py`; suíte com 480 testes aprovados em 2026-12-18. Testado pelo estudante no navegador.
+
+## ALT-006 — Tamanho do ícone do equipamento na planta
+- Data: 2026-12-19
+- Solicitante: estudante responsável pelo GERLab
+- Aprovador: estudante responsável pelo GERLab
+- Status: Aprovada
+
+### Solicitação original
+"mesmo assim o icone continua muito pequeno quando formos fazer a issue de clicar e arrastar tambem vou querer que deixe mudar o tamanho do icone"
+
+### Justificativa
+Na planta em escala da Issue #18, cada ícone representa 0,45 m e fica pequeno, principalmente em salas grandes e no celular. O zoom da P-019 amplia tudo por igual, mas não destaca um equipamento.
+
+### Comportamento anterior
+Todos os ícones têm o mesmo tamanho (0,45 m). A SPEC-05 não previa mudar o tamanho.
+
+### Decisão aprovada
+- Cada equipamento tem o seu tamanho na planta: Pequeno (0,45 m, padrão), Médio (0,90 m) ou Grande (1,35 m).
+- Podem mudar: Servidor e Administrador, os mesmos que movem equipamentos. Estudante → 403.
+- Se o ícone maior cobrir um vizinho ou sair da sala, a mudança é recusada com aviso e o tamanho anterior é mantido.
+- Cada mudança gera log com os valores anterior e novo.
+- Entregue na P-021 (Issue #21), junto com o arrastar. Alternativa não escolhida: um tamanho único por sala.
+
+### Impactos
+- SPECs: SPEC-05 RF-009, §5, §6 e §7; SPEC-03 §9 (nota: posição automática considera os tamanhos). INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança de stack.
+- Dados e permissões: campo novo de tamanho em Equipamento, com migração (equipamentos existentes ficam Pequeno); usa a permissão de mover equipamentos, sem mudança na matriz.
+- Issues e cards: #21 (P-021) ganha atividade e os testes 5 e 6. A #22 (P-022) considera o tamanho ao propor a posição na sala de destino.
+- Testes: P-021 testes 5 e 6.
+- Pendência: o cálculo exato de sobreposição e de borda com tamanhos diferentes é definido com o estudante no início da #21.
+
+### Validação
+Pendente (Issue #21).

@@ -16,6 +16,7 @@ Servidor, Administrador.
 ## 3. Requisitos funcionais
 
 - **RF-009 — Posicionamento:** no modo "Editar layout", arrastar o ícone para a nova posição (mouse e toque). Posição gravada em metros e mantida ao recarregar e em qualquer tela. Soltar fora da sala ou sobre outro ícone → volta à posição anterior com aviso. Alternativa sem arrastar: setas do teclado ou formulário de coordenadas. Modo de edição não aparece para Estudante; requisição direta → 403.
+  - *[ALT-006]* **Tamanho do ícone:** cada equipamento é Pequeno (0,45 m, padrão), Médio (0,90 m) ou Grande (1,35 m) na planta. Servidor e Administrador podem mudar. Se o novo tamanho cobrir outro ícone ou sair da sala → recusado com aviso, tamanho anterior mantido. Gera log com valores anterior e novo.
 - **RF-010 — Modificação de layout:** mover equipamento para qualquer sala ativa; leva periféricos, histórico, ocorrências e chamado não fechado. Na sala de destino o sistema propõe posição livre (primeira célula livre numa grade de 0,5 m [Fonte: plan.md]); sem espaço livre, o usuário escolhe. Salas excluídas ou no limite de 200 equipamentos não aparecem como destino. Transferir periférico entre equipamentos; o periférico passa à sala do novo equipamento. Log com sala e posição anteriores e novas.
 - **RF-013 — Observações formatadas:** observações da sala e do equipamento aceitam negrito, itálico, listas e links (apenas `http`/`https`); qualquer outra marcação é removida antes de gravar (biblioteca nh3); até 5.000 caracteres; cada edição gera log com a versão anterior.
 
@@ -32,6 +33,7 @@ Servidor, Administrador.
 - [ ] `<script>` e links `javascript:` nas observações são removidos; negrito, itálico, listas e links `https` permanecem.
 - [ ] Movimentação e edição de observação geram log com valores anterior e novo.
 - [ ] O movimento pode ser feito apenas com o teclado.
+- [ ] *[ALT-006]* Tamanho que cobre outro ícone ou sai da sala é recusado pelo servidor; mudança aceita gera log.
 
 ## 6. Cenários de teste
 
@@ -39,9 +41,12 @@ Servidor, Administrador.
 2. Estudante envia POST de movimentação → 403, posição inalterada.
 3. Mover para sala com 200 equipamentos → sala não aparece como destino e POST direto é recusado.
 4. Observação com `<b>ok</b><script>x</script>` → grava `<b>ok</b>`.
+5. *[ALT-006]* Servidor muda o PC-01 de Pequeno para Grande com espaço em volta → gravado e log criado; com vizinho a 0,5 m → recusado, continua Pequeno.
+6. *[ALT-006]* Estudante envia POST de mudança de tamanho → 403, tamanho inalterado.
 
 ## 7. Dependências, dúvidas e pendências
 
 - Depende de: SPEC-03, SPEC-04.
 - [Decisão] Sobreposição = distância < 0,5 m entre os centros dos ícones (coerente com a grade de 0,5 m).
 - [Decisão] Editor de observações sem biblioteca externa: botões que inserem a marcação básica num `<textarea>` e prévia sanitizada no servidor via HTMX.
+- *[ALT-006, 2026-12-19]* A distância mínima de 0,5 m vale entre ícones Pequenos. Com ícones maiores, a regra passa a considerar o tamanho de cada um. Pendência: definir o cálculo exato de sobreposição e de borda no início da P-021.
