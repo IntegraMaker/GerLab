@@ -192,3 +192,33 @@ Todos os ícones têm o mesmo tamanho (0,45 m). A SPEC-05 não previa mudar o ta
 
 ### Validação
 Pendente (Issue #21).
+
+## ALT-007 — Barra para escolher a quantidade de zoom da planta
+- Data: 2026-12-19
+- Solicitante: estudante responsável pelo GERLab
+- Aprovador: estudante responsável pelo GERLab
+- Status: Implementada
+
+### Solicitação original
+"testei tudo e deu ok, os botões podem ficar embaixo so que eu acho que nos deverimos poder escolher a quantidade de zoom"
+
+### Justificativa
+Os botões + e − mudam o zoom em passos fixos e não mostram em quanto ele está.
+
+### Comportamento anterior
+SPEC-04 RF-023: zoom por botões, roda, pinça e teclas, sem escolher um valor nem mostrá-lo.
+
+### Decisão aprovada
+- Barra deslizante de 1× (sala inteira) a 8×, em passos de 0,1, com o valor escrito ao lado. Ela acompanha o zoom feito pelos botões, pela roda, pelas teclas e pelos dedos.
+- Os controles ficam logo abaixo da planta, e não sobre ela como no protótipo, para não cobrir equipamentos.
+- Alternativa não escolhida: botões com valores prontos (1×, 2×, 4×, 8×).
+
+### Impactos
+- SPECs: SPEC-04 RF-023 e §8. INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança (controle nativo do HTML e JavaScript próprio).
+- Dados e permissões: nenhum.
+- Issues e cards: #19 (P-019).
+- Testes: P-019 teste 1 inclui a barra.
+
+### Validação
+`tests/test_planta.py` e verificação automatizada no navegador Edge, em computador e em 360 px (Issue #19).

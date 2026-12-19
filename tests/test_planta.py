@@ -179,3 +179,32 @@ def test_sem_login_vai_para_a_entrada(app, banco, lab):
     for url in (f"/salas/{lab['sala']}/planta", f"/equipamentos/{lab['pc1']}/detalhes"):
         resposta = _req(app.test_client(), url)
         assert resposta.status_code == 302 and "/entrar" in resposta.location
+
+
+# --- Issue #19: planta interativa ------------------------------------------------------------------
+
+def test_controles_de_zoom_tem_nome_acessivel(app, banco, lab):
+    """Obrigatório 1 da #19."""
+    cliente, _ = _entrar(app, banco, Perfil.ESTUDANTE)
+    html = _html(cliente, f"/salas/{lab['sala']}/planta")
+    botoes = re.findall(r'<button type="button"[^>]*data-zoom="(\w+)"\s+aria-label="([^"]+)"', html)
+    assert botoes == [("menos", "Afastar"), ("mais", "Aproximar"), ("tudo", "Ajustar à tela")]
+    barra = re.search(r'<input type="range"[^>]*>', html).group(0)   # ALT-007
+    for atributo in ('min="1"', 'max="8"', 'aria-label="Quantidade de zoom"'):
+        assert atributo in barra
+    assert re.search(r'id="planta-controles"[^>]*\shidden>', html)   # só o JavaScript mostra
+    assert "js/planta.js" in html
+
+
+def test_icones_tem_tabindex_e_ordem_por_nome(app, banco, lab):
+    """Obrigatório 2 da #19: Tab percorre os ícones por nome, qualquer que seja a posição."""
+    sala = banco.session.get(Sala, lab["sala"])
+    categoria = banco.session.get(Equipamento, lab["pc1"]).categoria_id
+    banco.session.add(Equipamento(sala_id=sala.id, categoria_id=categoria, nome="PC-00", status=V,
+                                  pos_x=Decimal("11"), pos_y=Decimal("7")))
+    banco.session.commit()
+    cliente, _ = _entrar(app, banco, Perfil.ESTUDANTE)
+    html = _html(cliente, f"/salas/{lab['sala']}/planta")
+    icones = re.findall(r'<a class="equipamento [^>]*tabindex="(-?\d+)"[^>]*aria-label="\w+ (PC-\d+),', html)
+    assert icones == [("0", "PC-00"), ("0", "PC-01"), ("0", "PC-02"), ("0", "PC-03")]
+    assert html.index("</svg>") < html.index('id="planta-controles"')   # botões depois dos ícones

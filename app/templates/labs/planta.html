@@ -5,7 +5,7 @@
 {% set legenda = {"VERDE": "check-lg", "AMARELO": "wrench", "VERMELHO": "x-lg"} %}
 
 {% block conteudo %}
-{# Planta em escala (SPEC-04 RF-023, RNF-002; Issue #18). Zoom e arrastar: Issue #19 #}
+{# Planta em escala (SPEC-04 RF-023, RNF-002; Issue #18) com zoom e pan (Issue #19, js/planta.js) #}
 <nav aria-label="Caminho" class="small mb-2">
   <a href="{{ url_for('main.inicio') }}">Laboratórios</a> › {{ sala.nome }}
 </nav>
@@ -33,7 +33,8 @@
       </div>
 
       {# 1 unidade do viewBox = 1 metro. O navegador amplia sem distorcer. #}
-      <svg id="planta" class="gerlab-planta" role="group" aria-labelledby="titulo-planta"
+      <div id="planta-area" class="gerlab-planta-area">
+      <svg id="planta" class="gerlab-planta" role="group" tabindex="-1" aria-labelledby="titulo-planta"
            viewBox="0 0 {{ sala.largura_m|float }} {{ sala.comprimento_m|float }}">
         <rect class="piso" width="{{ sala.largura_m|float }}" height="{{ sala.comprimento_m|float }}"/>
         {% for e in equipamentos %}
@@ -57,9 +58,27 @@
           </a>
         {% endfor %}
       </svg>
+      </div>
+
+      {# Fora do desenho, para nunca cobrir um equipamento. O JavaScript mostra os controles. #}
+      {% macro botao_zoom(acao, rotulo, icone) %}
+        <button type="button" class="btn btn-outline-secondary gerlab-zoom" data-zoom="{{ acao }}"
+                aria-label="{{ rotulo }}" title="{{ rotulo }}"><i class="bi bi-{{ icone }}" aria-hidden="true"></i></button>
+      {% endmacro %}
+      <div id="planta-controles" class="d-flex justify-content-end align-items-center gap-2 mt-3" role="group"
+           aria-label="Zoom da planta" hidden>
+        {{ botao_zoom("menos", "Afastar", "dash-lg") }}
+        <input type="range" id="planta-zoom" class="form-range gerlab-zoom-barra" min="1" max="8" step="0.1" value="1"
+               autocomplete="off" aria-label="Quantidade de zoom" aria-valuetext="1 vez">
+        {{ botao_zoom("mais", "Aproximar", "plus-lg") }}
+        <span id="planta-zoom-valor" class="gerlab-zoom-valor fw-semibold" aria-hidden="true">1×</span>
+        {{ botao_zoom("tudo", "Ajustar à tela", "fullscreen-exit") }}
+      </div>
 
       {% if equipamentos %}
-        <p class="small text-body-secondary mt-3 mb-0">Dica: use Tab para percorrer os equipamentos e Enter para ver os detalhes.</p>
+        <p class="small text-body-secondary mt-3 mb-0">Dica: use Tab para percorrer os equipamentos e Enter para ver os detalhes.
+          A barra e as teclas + e − mudam o zoom; com a planta ampliada, arraste ou use as setas para movê-la.
+          Com o mouse, Ctrl + roda também dá zoom.</p>
       {% else %}
         <p class="text-body-secondary text-center mt-3 mb-0">Nenhum equipamento nesta sala.</p>
       {% endif %}

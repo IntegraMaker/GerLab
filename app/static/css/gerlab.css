@@ -54,6 +54,15 @@
 /* Planta da sala (Issue #18). Dentro do SVG as medidas são em metros;
    cada equipamento é desenhado em centímetros (scale 0.01). */
 .gerlab-planta { display: block; width: 100%; height: auto; max-height: 75vh; overflow: visible; }
+.gerlab-planta:focus { outline: none; }
+/* Sala inteira: um dedo rola a página. Ampliada: um dedo (ou o mouse) move a planta. */
+.gerlab-planta-area { touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+.gerlab-planta-area.ampliada { touch-action: none; }
+.gerlab-planta-area.ampliada .gerlab-planta { overflow: hidden; cursor: grab; }
+.gerlab-zoom { width: 44px; height: 44px; }
+.gerlab-zoom-barra { flex: 1 1 0; min-width: 60px; max-width: 260px; }
+.gerlab-zoom-valor { min-width: 2.6em; text-align: center; }
+.gerlab-zoom[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 .gerlab-planta .piso { fill: #F7F9F8; stroke: #5B6762; stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .gerlab-planta .equipamento { cursor: pointer; text-decoration: none; outline: none; color: var(--gerlab-verde); }
 .gerlab-planta .status-amarelo { color: #8A5A00; }

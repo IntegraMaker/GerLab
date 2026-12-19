@@ -85,6 +85,10 @@
 | Detalhes do equipamento (o "popover") num painel ao lado da planta, como no protótipo; em tela pequena, abaixo dela | RF-023; P-018 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
 | Rótulo "Falha · aguardando triagem" pronto e testado com simulação; a consulta real (`tem_solicitacao_pendente`, em `app/services/planta.py`) é ligada na P-028 | RF-023, Decisão P10.4; P-018, P-028 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
 | "Última ocorrência" e "Ocorrências recentes" mostram "Nenhuma ocorrência registrada." até a P-025 | RF-023; P-018, P-025 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #18) |
+| Roda do mouse sozinha rola a página; Ctrl + roda dá zoom na planta | RF-023; P-019 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #19) |
+| Zoom de 1× (sala inteira) a 8×; sem afastar além da sala | RF-023; P-019 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #19) |
+| Toque: com a sala inteira, um dedo rola a página; ampliada, um dedo move a planta; dois dedos sempre dão zoom | RF-023, RNF-008; P-019 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #19) |
+| Barra deslizante para escolher o zoom de 1× a 8×, com o valor ao lado; botões logo abaixo da planta, para não cobrir equipamentos | RF-023; ALT-007; P-019 | Decisão (aprovada pelo estudante em 2026-12-19, Issue #19) |
 | Tamanho do ícone por equipamento (Pequeno 0,45 m, Médio 0,90 m, Grande 1,35 m), entregue junto com o arrastar; recusa se cobrir vizinho ou sair da sala | RF-009; ALT-006; P-021 | Decisão (aprovada pelo estudante em 2026-12-19) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
@@ -255,7 +259,7 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 
 **P-019 — Planta interativa** (SPEC-04)
 - Objetivo: JS próprio para zoom (botões, roda, pinça, + e −), pan (arrastar, setas), "ajustar à tela", Tab/Enter.
-- Testes (pytest + verificação de marcação; roteiro manual registrado): (1) template inclui controles com nome acessível; (2) ícones têm `tabindex` e ordem coerente; (3) roteiro manual em 360 px e desktop confirma proporção e navegação por teclado.
+- Testes (pytest + verificação de marcação; roteiro manual registrado): (1) template inclui controles com nome acessível, inclusive a barra de zoom *[ALT-007]*; (2) ícones têm `tabindex` e ordem coerente; (3) roteiro manual em 360 px e desktop confirma proporção e navegação por teclado.
 
 **P-020 — Histórico do equipamento** (SPEC-04)
 - Testes: (1) eventos em ordem cronológica; (2) inclui movimentação entre salas; (3) equipamento excluído → 404 para não Administrador.
