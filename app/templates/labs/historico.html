@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico de {{ equipamento.nome }} — GERLab{% endblock %}
+
+{% block conteudo %}
+{# Histórico do equipamento (SPEC-04 RF-017; Issue #20): o mais recente em cima. #}
+{% set sala = equipamento.sala %}
+<nav aria-label="Caminho" class="small mb-2">
+  <a href="{{ url_for('main.inicio') }}">Laboratórios</a> ›
+  {% if sala.excluido %}{{ sala.nome }}
+  {% elif equipamento.excluido %}<a href="{{ url_for('labs.planta', sala_id=sala.id) }}">{{ sala.nome }}</a>
+  {% else %}<a href="{{ url_for('labs.planta', sala_id=sala.id, equipamento=equipamento.id) }}">{{ sala.nome }}</a>
+  {% endif %} › Histórico
+</nav>
+<h1 class="h3 fw-bold mb-0 text-break">Histórico de {{ equipamento.nome }}</h1>
+<p class="text-body-secondary">{{ equipamento.categoria.nome }} · {{ sala.nome }} ({{ sala.bloco }})</p>
+
+{% if equipamento.excluido %}
+  <div class="alert alert-warning" role="status">
+    <i class="bi bi-trash" aria-hidden="true"></i>
+    Este equipamento foi <strong>excluído</strong>. Só Administradores veem esta página.
+  </div>
+{% endif %}
+
+{% if eventos %}
+  <ol class="list-group" aria-label="Eventos, do mais recente ao mais antigo">
+    {% for evento in eventos %}
+      <li class="list-group-item d-flex align-items-start gap-3">
+        <i class="bi bi-{{ evento.icone }} fs-5 text-body-secondary" aria-hidden="true"></i>
+        <div class="flex-grow-1 text-break" style="min-width: 0">
+          <div><strong>{{ evento.autor }}</strong> {{ evento.titulo }}</div>
+          <time class="small text-body-secondary" datetime="{{ evento.data_hora.isoformat() }}">{{ evento.data_hora|data_hora_local }}</time>
+          {% for m in evento.mudancas %}
+            {% if m.longa %}
+              <details class="mt-1">
+                <summary>{{ m.campo }}: ver o texto antes e depois</summary>
+                <div class="small fw-bold mt-1">Antes</div>
+                <div style="white-space: pre-line">{{ m.antes }}</div>
+                <div class="small fw-bold mt-1">Depois</div>
+                <div style="white-space: pre-line">{{ m.depois }}</div>
+              </details>
+            {% else %}
+              <div class="mt-1">{{ m.campo }}: {{ m.antes }}
+                <i class="bi bi-arrow-right" aria-hidden="true"></i><span class="visually-hidden">mudou para</span>
+                {{ m.depois }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="text-body-secondary">Nenhuma mudança registrada para este equipamento.</p>
+{% endif %}
+{% endblock %}

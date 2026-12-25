@@ -28,14 +28,18 @@
   <h3 class="small fw-bold text-body-secondary mb-1">Última ocorrência</h3>
   <p class="mb-0">Nenhuma ocorrência registrada.</p>
 
-  {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
-    <div class="d-flex flex-wrap gap-2 mt-3">
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if pode(current_user, Acao.CONSULTAR_HISTORICO) %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.historico', equipamento_id=e.id) }}">
+        <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico</a>
+    {% endif %}
+    {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_equipamento', equipamento_id=e.id) }}">Editar</a>
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.novo_periferico', equipamento_id=e.id) }}">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> Periférico</a>
       <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.excluir_equipamento', equipamento_id=e.id) }}">Excluir</a>
-    </div>
-  {% endif %}
+    {% endif %}
+  </div>
 {% else %}
   <p class="mb-0">Este equipamento não está mais nesta sala. Recarregue a página para atualizar a planta.</p>
 {% endif %}
