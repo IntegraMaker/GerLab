@@ -31,7 +31,7 @@
             {{ aviso.texto }}
           </div>
           <div class="small text-body-secondary fw-normal">
-            {{ aviso.criada_em.strftime("%d/%m/%Y, %H:%M") }}
+            {{ aviso.criada_em|data_hora_local }}
             {% if item_excluido(aviso) %}
               · <span class="badge text-bg-secondary"><i class="bi bi-trash" aria-hidden="true"></i> item excluído</span>
             {% endif %}

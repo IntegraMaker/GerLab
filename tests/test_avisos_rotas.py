@@ -3,6 +3,8 @@
 Ainda não existem equipamentos de verdade, então o "item" dos avisos é um
 modelo que só existe nos testes (com exclusão lógica, como na Issue #3).
 """
+from datetime import datetime, timezone
+
 from flask import Blueprint
 
 import pytest
@@ -128,3 +130,13 @@ def test_nao_autenticado_vai_para_o_login(app, banco):
     resposta = app.test_client().get("/avisos")
     assert resposta.status_code == 302
     assert "/entrar" in resposta.headers["Location"]
+
+
+def test_hora_do_aviso_aparece_no_horario_local(pessoas):
+    aviso = _avisar("ana@ifpb.edu.br", "Aviso da madrugada")
+    aviso.criada_em = datetime(2026, 1, 2, 1, 30, tzinfo=timezone.utc)
+    db.session.commit()
+
+    html = pessoas["ana"].get("/avisos").get_data(as_text=True)
+
+    assert "01/01/2026, 22:30" in html   # 01:30 em UTC = 22:30 do dia anterior na Paraíba
