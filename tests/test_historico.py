@@ -174,7 +174,7 @@ def test_periferico_transferido_aparece_nos_dois_equipamentos(banco, lab):
 
 def test_pagina_sem_email_com_hora_local_e_texto_escapado(app, banco, lab):
     longo = "<script>alert(1)</script>" + "a" * 200
-    equipamentos.editar(lab.ana, lab.pc, "PC-01", lab.cat.id, observacoes=longo)
+    equipamentos.editar(lab.ana, lab.pc, "PC-01", lab.cat.id, descricao=longo)
     banco.session.add(LogEvento(autor=lab.ana, entidade="Equipamento", entidade_id=lab.pc.id,
                                 acao="EDITAR", valor_anterior={"nome": "a"}, valor_novo={"nome": "b"},
                                 data_hora=datetime(2026, 1, 2, 1, 30, tzinfo=timezone.utc)))
@@ -183,7 +183,7 @@ def test_pagina_sem_email_com_hora_local_e_texto_escapado(app, banco, lab):
     assert "Ana Souza" in html and "ana.souza@ifpb.edu.br" not in html
     assert "01/01/2026, 22:30" in html   # 01:30 em UTC = 22:30 do dia anterior na Paraíba
     assert "<script>alert(1)" not in html and "&lt;script&gt;alert(1)" in html
-    assert "Observações: ver o texto antes e depois" in html
+    assert "Descrição: ver o texto antes e depois" in html
 
 
 def test_painel_da_planta_tem_o_link_para_todos_os_perfis(app, banco, lab):

@@ -31,6 +31,9 @@
     <p class="mb-3">Nenhum periférico.</p>
   {% endif %}
 
+  <h3 class="small fw-bold text-body-secondary mb-1">Observações</h3>
+  <div class="mb-3">{% with texto = e.observacoes %}{% include "_partials/observacao.html" %}{% endwith %}</div>
+
   <h3 class="small fw-bold text-body-secondary mb-1">Última ocorrência</h3>
   <p class="mb-0">Nenhuma ocorrência registrada.</p>
 
@@ -38,6 +41,10 @@
     {% if pode(current_user, Acao.CONSULTAR_HISTORICO) %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.historico', equipamento_id=e.id) }}">
         <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico</a>
+    {% endif %}
+    {% if pode(current_user, Acao.EDITAR_OBSERVACOES) %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.observacoes_equipamento', equipamento_id=e.id) }}">
+        <i class="bi bi-pencil" aria-hidden="true"></i> Editar observações</a>
     {% endif %}
     {% if pode(current_user, Acao.MOVER_EQUIPAMENTOS) %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.mudar_sala', equipamento_id=e.id) }}">

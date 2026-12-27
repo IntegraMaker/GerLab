@@ -83,7 +83,7 @@ def adm(app, banco):
 
 def _novo(cliente, cenario, foto=None, **campos):
     dados = {"nome": "PC-01", "categoria": str(cenario["computador"]), "descricao": "i5, 16 GB",
-             "localizacao": "Bancada 3", "observacoes": "Teclado novo"}
+             "localizacao": "Bancada 3"}
     dados.update(campos)
     if foto is not None:
         dados["foto"] = (io.BytesIO(foto), "foto.png")
@@ -136,7 +136,7 @@ def test_categoria_de_periferico_pelo_formulario_e_recusada(adm, banco, cenario)
 
 def test_foto_de_6_mb_da_413_e_mantem_o_texto(adm, banco, cenario, pasta):
     resposta = _novo(adm, cenario, foto=b"\0" * (6 * MB), nome="PC-Grande",
-                     observacoes="Texto que não pode sumir")
+                     descricao="Texto que não pode sumir")
 
     assert resposta.status_code == 413
     html = _texto(resposta)

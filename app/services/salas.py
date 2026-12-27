@@ -17,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from app.domain.auditoria import registrar_evento
 from app.extensions import db
 from app.models import Sala
-from app.models.sala import BLOCO_MAX, NOME_MAX, OBSERVACOES_MAX
+from app.models.sala import BLOCO_MAX, NOME_MAX
 from app.services import equipamentos as servico_equipamentos
 
 MSG_NOME_REPETIDO = "Já existe uma sala com este nome neste bloco."
@@ -52,9 +52,9 @@ def ler_dimensao(texto):
     return valor
 
 
-def criar(autor, nome, bloco, largura, comprimento, observacoes=""):
+def criar(autor, nome, bloco, largura, comprimento):
     """Cria a sala. Devolve (sala, {}) ou (None, {campo: [mensagens]})."""
-    dados, erros = _validar(nome, bloco, largura, comprimento, observacoes)
+    dados, erros = _validar(nome, bloco, largura, comprimento)
     if erros:
         return None, erros
 
@@ -65,12 +65,12 @@ def criar(autor, nome, bloco, largura, comprimento, observacoes=""):
     return sala, {}
 
 
-def editar(autor, sala, nome, bloco, largura, comprimento, observacoes=""):
-    """Altera os dados da sala. Devolve {} ou os erros.
+def editar(autor, sala, nome, bloco, largura, comprimento):
+    """Altera os dados da sala (as observações, em services/observacoes.py). Devolve {} ou os erros.
 
     Se a redução deixar equipamentos fora, devolve {"geral": [MSG_FORA], "fora": [equipamentos]}.
     """
-    dados, erros = _validar(nome, bloco, largura, comprimento, observacoes, ignorar_id=sala.id)
+    dados, erros = _validar(nome, bloco, largura, comprimento, ignorar_id=sala.id)
     if erros:
         return erros
 
@@ -119,11 +119,10 @@ def excluir(autor, sala):
 
 # --- Ajudantes ---------------------------------------------------------------------
 
-def _validar(nome, bloco, largura, comprimento, observacoes, ignorar_id=None):
+def _validar(nome, bloco, largura, comprimento, ignorar_id=None):
     """Confere tudo e devolve (dados limpos, erros)."""
     nome = (nome or "").strip()
     bloco = (bloco or "").strip()
-    observacoes = (observacoes or "").strip()
     largura_ok = ler_dimensao(largura)
     comprimento_ok = ler_dimensao(comprimento)
 
@@ -136,11 +135,9 @@ def _validar(nome, bloco, largura, comprimento, observacoes, ignorar_id=None):
         erros["largura"] = [MSG_DIMENSAO]
     if comprimento_ok is None:
         erros["comprimento"] = [MSG_DIMENSAO]
-    if len(observacoes) > OBSERVACOES_MAX:
-        erros["observacoes"] = [f"As observações podem ter no máximo {OBSERVACOES_MAX} caracteres."]
 
     dados = {"nome": nome, "bloco": bloco, "largura_m": largura_ok,
-             "comprimento_m": comprimento_ok, "observacoes": observacoes}
+             "comprimento_m": comprimento_ok}
     return dados, erros
 
 

@@ -21,8 +21,8 @@ def adm(banco):
     return usuario
 
 
-def _criar(adm, nome="Lab 1", bloco="Bloco C", largura="12", comprimento="8", observacoes=""):
-    sala, erros = criar(adm, nome, bloco, largura, comprimento, observacoes)
+def _criar(adm, nome="Lab 1", bloco="Bloco C", largura="12", comprimento="8"):
+    sala, erros = criar(adm, nome, bloco, largura, comprimento)
     db.session.commit()
     return sala, erros
 
@@ -113,24 +113,23 @@ def test_excluir_e_logico_grava_log_e_libera_o_nome(banco, adm):
 
 def test_criar_limpa_espacos_e_registra_na_auditoria(banco, adm):
     sala, erros = _criar(adm, nome=" Lab 1 ", bloco=" Bloco C ", largura="12,5",
-                         comprimento="8", observacoes=" Ar-condicionado ")
+                         comprimento="8")
 
     assert erros == {}
     assert (sala.nome, sala.bloco, sala.largura_m, sala.observacoes) == (
-        "Lab 1", "Bloco C", Decimal("12.5"), "Ar-condicionado")
+        "Lab 1", "Bloco C", Decimal("12.5"), "")
     (log,) = _logs("CRIAR")
     assert log.valor_novo["nome"] == "Lab 1" and log.valor_novo["largura_m"] == "12.50"
 
 
-@pytest.mark.parametrize("nome, bloco, observacoes, campo", [
-    ("", "Bloco C", "", "nome"),
-    ("x" * 61, "Bloco C", "", "nome"),
-    ("Lab 1", "  ", "", "bloco"),
-    ("Lab 1", "x" * 31, "", "bloco"),
-    ("Lab 1", "Bloco C", "x" * 501, "observacoes"),
+@pytest.mark.parametrize("nome, bloco, campo", [
+    ("", "Bloco C", "nome"),
+    ("x" * 61, "Bloco C", "nome"),
+    ("Lab 1", "  ", "bloco"),
+    ("Lab 1", "x" * 31, "bloco"),
 ])
-def test_campos_de_texto_invalidos_nao_criam_nada(banco, adm, nome, bloco, observacoes, campo):
-    sala, erros = _criar(adm, nome=nome, bloco=bloco, observacoes=observacoes)
+def test_campos_de_texto_invalidos_nao_criam_nada(banco, adm, nome, bloco, campo):
+    sala, erros = _criar(adm, nome=nome, bloco=bloco)
     assert sala is None and list(erros) == [campo]
     assert listar() == []
 
@@ -138,7 +137,7 @@ def test_campos_de_texto_invalidos_nao_criam_nada(banco, adm, nome, bloco, obser
 def test_editar_altera_e_registra_antes_e_depois(banco, adm):
     sala, _ = _criar(adm)
 
-    assert editar(adm, sala, "Lab 1", "Bloco C", "15", "8,5", "Novo projetor") == {}
+    assert editar(adm, sala, "Lab 1", "Bloco C", "15", "8,5") == {}
     db.session.commit()
 
     assert (sala.largura_m, sala.comprimento_m) == (Decimal("15"), Decimal("8.5"))

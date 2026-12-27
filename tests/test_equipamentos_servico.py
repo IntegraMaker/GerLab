@@ -134,10 +134,9 @@ def test_sala_sem_espaco_recusa_com_mensagem(contexto, banco):
     ("nome", "x" * 61, "no máximo 60"),
     ("descricao", "x" * 501, "no máximo 500"),
     ("localizacao", "x" * 101, "no máximo 100"),
-    ("observacoes", "x" * 5001, "no máximo 5000"),
 ])
 def test_campos_obrigatorios_e_limites(contexto, campo, valor, mensagem):
-    dados = {"nome": "PC-01", "descricao": "", "observacoes": "", "localizacao": ""}
+    dados = {"nome": "PC-01", "descricao": "", "localizacao": ""}
     dados[campo] = valor
     _, erros = servico.criar(contexto["adm"], contexto["sala"], dados.pop("nome"),
                              str(contexto["computador"].id), **dados)

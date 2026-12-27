@@ -1,12 +1,15 @@
 """Planta da sala (Issue #18) e histórico do equipamento (Issue #20) — SPEC-04, UC06:
 todos os perfis veem. Mover, mudar o tamanho (Issue #21), mudar de sala e transferir
-periférico (Issue #22) — SPEC-05, UC10: Servidor e Administrador."""
+periférico (Issue #22) — SPEC-05, UC10; observações (Issue #23) — UC11: Servidor e
+Administrador."""
 from zoneinfo import ZoneInfo
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
+from markupsafe import Markup
 
 from app.auth.decoradores import exige
+from app.domain import texto_rico
 from app.domain.erros import ConflitoDeEstado
 from app.domain.exclusao import INCLUIR_EXCLUIDOS
 from app.domain.icones import CODIGOS
@@ -17,6 +20,7 @@ from app.models import Equipamento, Perfil, Periferico, Sala, TamanhoIcone
 from app.services import equipamentos as servico_equipamentos
 from app.services import historico as servico_historico
 from app.services import layout as servico_layout
+from app.services import observacoes as servico_observacoes
 from app.services import planta as servico_planta
 
 
@@ -32,6 +36,16 @@ def data_hora_local(momento):
 def codigo_icone(nome):
     """Nome do ícone → letra da fonte Bootstrap Icons (dentro do SVG não dá para usar <i>)."""
     return CODIGOS[nome]
+
+
+@bp.app_template_filter("observacao")
+def observacao(texto):
+    """Observação com a formatação permitida. Markup = "pode mostrar como HTML": só é seguro
+    porque exibir() limpa o texto antes."""
+    return Markup(texto_rico.exibir(texto))
+
+
+bp.add_app_template_filter(texto_rico.sem_formatacao, "sem_formatacao")
 
 
 @bp.get("/salas/<int:sala_id>/planta")
@@ -166,6 +180,49 @@ def transferir_periferico(periferico_id):
         db.session.rollback()
     return render_template("labs/transferir_periferico.html", periferico=periferico, erro=erro,
                            grupos=servico_layout.equipamentos_de_destino(periferico)), status
+
+
+@bp.route("/salas/<int:sala_id>/observacoes", methods=["GET", "POST"])
+@exige(Acao.EDITAR_OBSERVACOES)
+def observacoes_sala(sala_id):
+    sala = db.session.get(Sala, sala_id)
+    if sala is None or sala.excluido:
+        abort(404)
+    return _editar_observacoes(sala, "Sala", url_for("labs.planta", sala_id=sala.id))
+
+
+@bp.route("/equipamentos/<int:equipamento_id>/observacoes", methods=["GET", "POST"])
+@exige(Acao.EDITAR_OBSERVACOES)
+def observacoes_equipamento(equipamento_id):
+    equipamento = _equipamento(equipamento_id)
+    if equipamento is None or equipamento.sala.excluido:
+        abort(404)
+    return _editar_observacoes(equipamento, "Equipamento", url_for(
+        "labs.planta", sala_id=equipamento.sala_id, equipamento=equipamento.id))
+
+
+@bp.post("/observacoes/previa")
+@exige(Acao.EDITAR_OBSERVACOES)
+def previa_observacoes():
+    """Como o texto vai ficar, já limpo. Nada é gravado."""
+    maximo = current_app.config["OBSERVACAO_MAX_CARACTERES"]
+    texto = request.form.get("observacoes", "").replace("\r\n", "\n")[:maximo]
+    return render_template("_partials/observacao.html", texto=texto_rico.limpar(texto))
+
+
+def _editar_observacoes(item, tipo, voltar):
+    texto, erro = texto_rico.para_editar(item.observacoes), None
+    if request.method == "POST":
+        texto = request.form.get("observacoes", "")
+        erro = servico_observacoes.salvar(current_user, item, texto)
+        if not erro:
+            db.session.commit()   # observação + log juntos
+            flash("Observações salvas.", "success")
+            return redirect(voltar)
+        db.session.rollback()
+    return render_template("labs/observacoes.html", item=item, tipo=tipo, voltar=voltar,
+                           texto=texto, erro=erro,
+                           maximo=current_app.config["OBSERVACAO_MAX_CARACTERES"]), 422 if erro else 200
 
 
 def _tela_mudar_sala(equipamento, erro=None, pedir_posicao=False):

@@ -12,7 +12,6 @@ from app.extensions import db
 
 NOME_MAX = 60
 BLOCO_MAX = 30
-OBSERVACOES_MAX = 500
 
 
 class Sala(ExclusaoLogicaMixin, db.Model):

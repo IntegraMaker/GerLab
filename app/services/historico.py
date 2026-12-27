@@ -13,6 +13,7 @@ from datetime import datetime
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import joinedload
 
+from app.domain import texto_rico
 from app.domain.exclusao import INCLUIR_EXCLUIDOS
 from app.extensions import db
 from app.models import Categoria, Equipamento, LogEvento, Sala, StatusEquipamento, TamanhoIcone
@@ -82,6 +83,8 @@ def _titulo(registro):
         alvo = "o equipamento"
     if registro.acao == "CRIAR":
         return f"cadastrou {alvo}", "plus-circle"
+    if registro.acao == "EDITAR_OBSERVACOES":
+        return f"editou as observações d{alvo}", "card-text"
     if registro.acao == "EXCLUIR":
         return f"excluiu {alvo}", "trash"
     if _mudou("equipamento_id", antes, depois):   # só periférico; pode mudar de sala junto
@@ -111,6 +114,9 @@ def _mudancas(registro, nomes):
     mudancas = [Mudanca(rotulo, _texto(campo, antes[campo], nomes),
                         _texto(campo, depois[campo], nomes))
                 for campo, rotulo in CAMPOS.items() if _mudou(campo, antes, depois)]
+    for mudanca in mudancas:   # o histórico mostra só as palavras das observações
+        if mudanca.campo == CAMPOS["observacoes"] and mudanca.antes == mudanca.depois:
+            mudanca.antes, mudanca.depois = "mesmo texto", "outra formatação"
     if _mudou_de_lugar(antes, depois):
         mudancas.append(Mudanca("Posição", _posicao(antes), _posicao(depois)))
     if _mudou("foto", antes, depois):   # o nome do arquivo é aleatório: não diz nada a ninguém
@@ -124,6 +130,8 @@ def _texto(campo, valor, nomes):
         return nomes[campo].get(valor, "(não encontrado)")
     if campo == "status":
         return ROTULOS_STATUS[StatusEquipamento[valor]][0]
+    if campo == "observacoes":
+        return texto_rico.sem_formatacao(valor) or "(vazio)"
     if campo == "tamanho":
         return TamanhoIcone[valor].rotulo
     return valor or "(vazio)"

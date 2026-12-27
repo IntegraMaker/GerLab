@@ -73,10 +73,10 @@ def lab1(banco):
     return sala
 
 
-def _nova(cliente, nome="Lab 2", bloco="Bloco C", largura="10", comprimento="7,5", observacoes=""):
+def _nova(cliente, nome="Lab 2", bloco="Bloco C", largura="10", comprimento="7,5"):
     return _postar(cliente, "/admin/salas/nova", {
         "nome": nome, "bloco": bloco, "largura": largura,
-        "comprimento": comprimento, "observacoes": observacoes})
+        "comprimento": comprimento})
 
 
 # --- Lista e criação ----------------------------------------------------------------
@@ -125,11 +125,11 @@ def test_editar_mostra_valores_com_virgula_e_salva(adm, banco, lab1):
     assert 'value="12,50"' in html and 'value="Lab 1"' in html
 
     resposta = _postar(adm, url, {"nome": "Lab 1", "bloco": "Bloco C", "largura": "15",
-                                  "comprimento": "8", "observacoes": ""})
+                                  "comprimento": "8"})
 
     assert resposta.status_code == 302
     (sala,) = _salas(banco)
-    assert sala.largura_m == Decimal("15") and sala.observacoes == ""
+    assert sala.largura_m == Decimal("15") and sala.observacoes == "Ar-condicionado"   # não some ao editar (Issue #23)
     assert len(_logs(banco, "EDITAR")) == 1
 
 

@@ -1,0 +1,3 @@
+{# Observação formatada (Issue #23). `texto` passa sempre pela limpeza do servidor. #}
+{% if texto %}<div class="gerlab-observacao text-break">{{ texto|observacao }}</div>
+{% else %}<p class="mb-0">Nenhuma observação.</p>{% endif %}

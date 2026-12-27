@@ -61,13 +61,13 @@ def categorias_de_equipamento():
     ).scalars().all()
 
 
-def criar(autor, sala, nome, categoria_id, descricao="", observacoes="", localizacao="",
+def criar(autor, sala, nome, categoria_id, descricao="", localizacao="",
           foto=None):
     """Cria o equipamento. Devolve (equipamento, {}) ou (None, {campo: [mensagens]}).
 
     `foto` é o arquivo enviado (ou None). Pode levantar ImagemInvalida/ImagemGrandeDemais.
     """
-    dados, erros = _validar(nome, categoria_id, descricao, observacoes, localizacao)
+    dados, erros = _validar(nome, categoria_id, descricao, localizacao)
     if erros:
         return None, erros
 
@@ -95,14 +95,14 @@ def criar(autor, sala, nome, categoria_id, descricao="", observacoes="", localiz
     return equipamento, {}
 
 
-def editar(autor, equipamento, nome, categoria_id, descricao="", observacoes="",
+def editar(autor, equipamento, nome, categoria_id, descricao="",
            localizacao="", foto=None, remover_foto=False):
-    """Altera os dados (a posição não muda aqui). Devolve (erros, foto_antiga).
+    """Altera os dados (posição e observações não mudam aqui). Devolve (erros, foto_antiga).
 
     `foto_antiga` é o nome do arquivo que deixou de ser usado (trocado ou removido),
     para a rota apagá-lo DEPOIS do commit; ou None.
     """
-    dados, erros = _validar(nome, categoria_id, descricao, observacoes, localizacao)
+    dados, erros = _validar(nome, categoria_id, descricao, localizacao)
     if erros:
         return erros, None
 
@@ -218,14 +218,12 @@ def _tem_arquivo(foto):
     return foto is not None and bool(getattr(foto, "filename", "x"))
 
 
-def _validar(nome, categoria_id, descricao, observacoes, localizacao):
+def _validar(nome, categoria_id, descricao, localizacao):
     """Confere tudo e devolve (dados limpos, erros)."""
     nome = (nome or "").strip()
     descricao = (descricao or "").strip()
-    observacoes = (observacoes or "").strip()
     localizacao = (localizacao or "").strip()
     categoria = _categoria(categoria_id)
-    obs_max = current_app.config["OBSERVACAO_MAX_CARACTERES"]
 
     erros = {}
     if not nome:
@@ -235,11 +233,10 @@ def _validar(nome, categoria_id, descricao, observacoes, localizacao):
     if categoria is None:
         erros["categoria"] = [MSG_CATEGORIA]
     _maximo(erros, "descricao", "A descrição", descricao, DESCRICAO_MAX)
-    _maximo(erros, "observacoes", "As observações", observacoes, obs_max)
     _maximo(erros, "localizacao", "A localização", localizacao, LOCALIZACAO_MAX)
 
     dados = {"nome": nome, "categoria_id": categoria.id if categoria else None,
-             "descricao": descricao, "observacoes": observacoes, "localizacao": localizacao}
+             "descricao": descricao, "localizacao": localizacao}
     return dados, erros
 
 

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Observações de {{ item.nome }} — GERLab{% endblock %}
+
+{% macro botao(marca, rotulo, icone) %}
+  <button type="button" class="btn btn-outline-secondary gerlab-zoom" data-marca="{{ marca }}"
+          aria-label="{{ rotulo }}" title="{{ rotulo }}"><i class="bi bi-{{ icone }}" aria-hidden="true"></i></button>
+{% endmacro %}
+
+{% block conteudo %}
+{# Editor de observações (SPEC-05 RF-013, UC11; Issue #23). Sem JavaScript, os botões e a prévia
+   somem e as marcas podem ser digitadas. #}
+<form method="post" class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 760px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Editar observações</h1>
+    <p class="text-body-secondary text-break mb-0">{{ tipo }} <span class="fw-semibold">{{ item.nome }}</span></p>
+  </div>
+  {% if erro %}<div class="alert alert-warning mb-0" role="alert" id="erro">{{ erro }}</div>{% endif %}
+
+  <div>
+    <label class="form-label fw-semibold" for="observacoes">Observações</label>
+    <div id="formatacao" class="d-flex flex-wrap gap-2 mb-2" role="group" aria-label="Formatação" hidden>
+      {{ botao("b", "Negrito", "type-bold") }}
+      {{ botao("i", "Itálico", "type-italic") }}
+      {{ botao("ul", "Lista com marcadores", "list-ul") }}
+      {{ botao("ol", "Lista numerada", "list-ol") }}
+      {{ botao("a", "Link", "link-45deg") }}
+    </div>
+    <textarea class="form-control" id="observacoes" name="observacoes" rows="8" maxlength="{{ maximo }}"
+              aria-describedby="ajuda{% if erro %} erro{% endif %}"
+              hx-post="{{ url_for('labs.previa_observacoes') }}" hx-trigger="input changed delay:400ms"
+              hx-target="#previa" hx-sync="this:replace">{{ texto }}</textarea>
+    <div class="form-text" id="ajuda">Selecione um trecho e use os botões para formatar. Até {{ "{:,}".format(maximo).replace(",", ".") }} caracteres.</div>
+  </div>
+
+  <section id="area-previa" aria-labelledby="titulo-previa" hidden>
+    <h2 class="h6 fw-bold" id="titulo-previa">Como vai ficar</h2>
+    <div id="previa" class="border rounded p-3">{% include "_partials/observacao.html" %}</div>
+  </section>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-gerlab fw-bold">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ voltar }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/observacoes.js') }}"></script>{% endblock %}

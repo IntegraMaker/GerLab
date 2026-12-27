@@ -23,7 +23,7 @@
             <td>{{ s.bloco }}</td>
             <td class="fw-semibold"><a href="{{ url_for('admin.sala', sala_id=s.id) }}">{{ s.nome }}</a></td>
             <td class="text-nowrap">{{ metros(s.largura_m) }} × {{ metros(s.comprimento_m) }} m</td>
-            <td class="small text-body-secondary">{{ s.observacoes }}</td>
+            <td class="small text-body-secondary">{{ s.observacoes|sem_formatacao }}</td>
             <td class="text-end text-nowrap">
               <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.sala', sala_id=s.id) }}">
                 Equipamentos<span class="visually-hidden"> de {{ s.nome }}</span></a>

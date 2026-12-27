@@ -20,7 +20,6 @@ class FormularioSala(FlaskForm):
     # Texto, e não número: o serviço aceita vírgula ou ponto e explica o erro em português.
     largura = StringField("Largura (m)")
     comprimento = StringField("Comprimento (m)")
-    observacoes = TextAreaField("Observações (opcional)")
 
 
 class FormularioEquipamento(FlaskForm):
@@ -29,7 +28,6 @@ class FormularioEquipamento(FlaskForm):
     categoria = SelectField("Categoria", validate_choice=False)
     descricao = TextAreaField("Descrição (opcional)")
     localizacao = StringField("Localização / bancada (opcional)")
-    observacoes = TextAreaField("Observações (opcional)")
     foto = FileField("Foto (opcional)")
     remover_foto = BooleanField("Remover a foto atual")
 

@@ -56,5 +56,7 @@ Servidor, Administrador.
 - [Decisão 2026-12-27, Issue #21] Soltar grava na hora. Teclado: setas movem 10 cm, Enter grava, Esc (ou sair do ícone) cancela. O formulário de X, Y e tamanho fica no painel de detalhes e funciona sem JavaScript.
 - [Decisão 2026-12-27, Issue #22] **Outra sala:** o equipamento vai direto para a primeira célula livre da sala de destino (sem tela de confirmação de X e Y) e a planta de lá é aberta, com ele selecionado, para ajustar arrastando.
 - [Decisão 2026-12-27, Issue #22] O tamanho do ícone é mantido na mudança. Sem célula livre para esse tamanho, nada muda e a tela pede X e Y.
+- [Decisão 2026-12-27, Issue #23] As observações são editadas numa página própria, aberta por "Editar observações" na planta (sala) e no painel (equipamento), com botões de formatação e prévia automática. O campo sai dos formulários de sala e de equipamento do Administrador: há um caminho só.
+- [Issue #23] O limite de 5.000 caracteres (RF-013) conta as marcas de formatação e vale também para a sala, que aceitava 500. Links precisam começar com `http://` ou `https://`; os outros perdem o endereço e fica só o texto. A observação do equipamento aparece no painel dele. Textos anteriores continuam valendo.
 - *[ALT-009, 2026-12-27]* Mover para uma sala que já tem equipamento ativo com o mesmo nome é recusado com aviso (SPEC-03 §9).
 - [Issue #22] Periférico pode ser transferido para equipamento ativo de qualquer sala ativa. "Chamado e ocorrências acompanham o equipamento" (RF-010) é conferido quando eles existirem (#25 em diante).

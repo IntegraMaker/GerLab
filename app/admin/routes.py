@@ -115,7 +115,7 @@ def _metros(valor):
 
 def _dados_sala(formulario):
     return (formulario.nome.data, formulario.bloco.data, formulario.largura.data,
-            formulario.comprimento.data, formulario.observacoes.data)
+            formulario.comprimento.data)
 
 
 @bp.get("/salas")
@@ -148,8 +148,7 @@ def editar_sala(sala_id):
     if not formulario.is_submitted():
         formulario.process(data={"nome": sala.nome, "bloco": sala.bloco,
                                  "largura": _metros(sala.largura_m),
-                                 "comprimento": _metros(sala.comprimento_m),
-                                 "observacoes": sala.observacoes})
+                                 "comprimento": _metros(sala.comprimento_m)})
     avisos, fora = [], []
     if formulario.validate_on_submit():
         erros = servico_salas.editar(current_user, sala, *_dados_sala(formulario))
@@ -213,7 +212,7 @@ def _formulario_equipamento():
 
 def _dados_equipamento(formulario):
     return (formulario.nome.data, formulario.categoria.data, formulario.descricao.data,
-            formulario.observacoes.data, formulario.localizacao.data)
+            formulario.localizacao.data)
 
 
 def _erro_de_foto(erro):
@@ -267,7 +266,7 @@ def editar_equipamento(equipamento_id):
     if not formulario.is_submitted():
         formulario.process(data={
             "nome": equipamento.nome, "categoria": str(equipamento.categoria_id),
-            "descricao": equipamento.descricao, "observacoes": equipamento.observacoes,
+            "descricao": equipamento.descricao,
             "localizacao": equipamento.localizacao})
     status, avisos = 200, []
     if formulario.validate_on_submit():

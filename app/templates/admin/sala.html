@@ -17,7 +17,7 @@
 <p class="text-body-secondary mb-3">
   {{ metros(sala.largura_m) }} × {{ metros(sala.comprimento_m) }} m ·
   {{ equipamentos|length }} de {{ limite }} equipamentos
-  {% if sala.observacoes %}· {{ sala.observacoes }}{% endif %}
+  {% if sala.observacoes %}· {{ sala.observacoes|sem_formatacao }}{% endif %}
 </p>
 
 {% if equipamentos %}

@@ -79,3 +79,7 @@
 .gerlab-planta-area.editando .equipamento { cursor: move; touch-action: none; }
 .gerlab-planta .equipamento.movendo { opacity: 0.7; }
 .gerlab-planta .equipamento.movendo .fundo { stroke: #0B5ED7; stroke-width: 3; stroke-dasharray: 5 3; }
+
+/* Observações formatadas (Issue #23): mantém as quebras de linha digitadas, menos dentro das listas. */
+.gerlab-observacao { white-space: pre-line; }
+.gerlab-observacao ul, .gerlab-observacao ol { white-space: normal; margin: 0; padding-left: 1.5rem; }
