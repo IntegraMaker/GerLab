@@ -77,7 +77,8 @@
 | Sala sem nenhuma célula de 0,5 m livre recusa novo equipamento com a mensagem "Não há espaço livre na planta desta sala para mais um equipamento." | RF-010; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
 | Periférico: nome obrigatório até 60 e categoria do tipo periférico; na edição mudam só nome e categoria (não troca de equipamento); exclusão de periférico e equipamento na Etapa 3 | RF-007; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
 | Categoria em uso: tela lista os itens e não mostra o botão Excluir; envio direto recusado com HTTP 409, sem alteração | RF-028, RN-003; P-016 (ALT-004) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
-| Redução de sala: equipamento "fora" quando x > largura ou y > comprimento (na medida exata ainda está dentro) | RF-006; P-016 (ALT-005) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
+| Redução de sala: equipamento "fora" quando x > largura ou y > comprimento (na medida exata ainda está dentro) | RF-006; P-016 (ALT-005) | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16); substituída pela ALT-008 |
+| Redução de sala: recusada se algum ícone não couber inteiro nas novas medidas; conferida só quando a sala diminui | RF-006, RF-009; ALT-008 | Decisão (aprovada pelo estudante em 2026-12-27) |
 | Foto de equipamento excluído permanece na pasta de imagens (exclusão lógica, restauração futura) | RN-002, RF-012; P-016 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #16) |
 | Dashboard na página inicial `/` (substitui a área logada provisória); totais do topo somam os cards mostrados, portanto acompanham os filtros | RF-022, Decisão P10.2; P-017 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |
 | Card de sala sem o botão "Ver planta" até a P-018 (a planta e o botão chegam juntos) | RF-022, RF-023; P-017, P-018 | Decisão (aprovada pelo estudante em 2026-12-18, Issue #17) |

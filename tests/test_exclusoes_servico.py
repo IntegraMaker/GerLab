@@ -1,11 +1,11 @@
 """Testes da Issue #16 (P-016), Etapa 3: exclusões em cascata (RN-002, RF-011),
-categoria em uso (RF-028, ALT-004) e redução de sala (RF-006, ALT-005)."""
+categoria em uso (RF-028, ALT-004) e redução de sala (RF-006, ALT-005, ALT-008)."""
 from decimal import Decimal
 
 import pytest
 
 from app.models import (Categoria, Equipamento, LogEvento, Perfil, Periferico, Sala,
-                        StatusEquipamento, TipoCategoria, Usuario)
+                        StatusEquipamento, TamanhoIcone, TipoCategoria, Usuario)
 from app.services import categorias as servico_categorias
 from app.services import equipamentos as servico_equipamentos
 from app.services import perifericos as servico_perifericos
@@ -156,9 +156,36 @@ def test_reduzir_para_5x5_com_equipamento_em_10x6_e_recusado_listando(c, banco):
 
 
 def test_reduzir_sem_deixar_ninguem_fora_e_aceito(c, banco):
-    assert servico_salas.editar(c["adm"], c["sala"], "Lab 1", "Bloco C", "10", "6") == {}
+    # PC-01 é Pequeno (0,45 m) e está em (10; 6): a borda dele fica em 10,225 × 6,225.
+    assert servico_salas.editar(c["adm"], c["sala"], "Lab 1", "Bloco C", "10,23", "6,23") == {}
     banco.session.commit()
-    assert (c["sala"].largura_m, c["sala"].comprimento_m) == (D("10"), D("6"))
+    assert (c["sala"].largura_m, c["sala"].comprimento_m) == (D("10.23"), D("6.23"))
+
+
+@pytest.mark.parametrize("tamanho, largura, comprimento", [
+    ("PEQUENO", "10,22", "8"), ("PEQUENO", "12", "6,22"),   # o centro cabe, mas a borda não
+    ("GRANDE", "10,67", "8"),                               # borda em 10,675
+])
+def test_reduzir_cortando_o_icone_e_recusado(c, banco, tamanho, largura, comprimento):
+    """ALT-008: conta o ícone inteiro, com o tamanho dele."""
+    c["pc1"].tamanho = TamanhoIcone[tamanho]
+    banco.session.commit()
+    erros = servico_salas.editar(c["adm"], c["sala"], "Lab 1", "Bloco C", largura, comprimento)
+    assert [e.nome for e in erros["fora"]] == ["PC-01"]
+
+
+def test_grande_encostado_na_parede_nao_impede_reduzir(c, banco):
+    c["pc1"].tamanho = TamanhoIcone.GRANDE
+    banco.session.commit()
+    assert servico_salas.editar(c["adm"], c["sala"], "Lab 1", "Bloco C", "10,68", "8") == {}
+
+
+def test_icone_ja_cortado_nao_impede_renomear_nem_aumentar(c, banco):
+    """ALT-008: a conferência só vale quando a sala diminui."""
+    c["pc1"].pos_x = D("11.90")   # sala reduzida antes da ALT-008
+    banco.session.commit()
+    assert servico_salas.editar(c["adm"], c["sala"], "Lab 9", "Bloco C", "12", "8") == {}
+    assert servico_salas.editar(c["adm"], c["sala"], "Lab 9", "Bloco C", "12,05", "8") == {}
 
 
 def test_equipamento_excluido_nao_impede_reduzir(c, banco):

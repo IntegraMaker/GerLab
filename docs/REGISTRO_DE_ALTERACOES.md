@@ -222,3 +222,33 @@ SPEC-04 RF-023: zoom por botões, roda, pinça e teclas, sem escolher um valor n
 
 ### Validação
 `tests/test_planta.py` e verificação automatizada no navegador Edge, em computador e em 360 px (Issue #19).
+
+## ALT-008 — Reduzir a sala considera o ícone inteiro
+- Data: 2026-12-27
+- Solicitante: estudante responsável pelo GERLab (a partir de observação do agente na Issue #21)
+- Aprovador: estudante responsável pelo GERLab
+- Status: Implementada
+
+### Solicitação original
+"pode fechar a 21 e quero o ajuste da sala"
+
+### Justificativa
+Desde a Issue #21, mover ou aumentar um ícone exige que ele caiba inteiro na sala. Ao reduzir a sala, porém, só o centro era conferido, e um equipamento perto da parede podia ficar com metade para fora.
+
+### Comportamento anterior
+A redução era recusada apenas quando o centro ficava fora (x > largura ou y > comprimento). A conferência rodava em qualquer edição da sala.
+
+### Decisão aprovada
+- A redução é recusada se o ícone de algum equipamento ativo não couber inteiro nas novas medidas, considerando o tamanho dele (Pequeno, Médio ou Grande). Encostar na parede pode, como na SPEC-05 §7.
+- A tela continua listando os equipamentos a reposicionar.
+- A conferência roda só quando a largura ou o comprimento diminui; mudar nome, bloco ou observações, ou aumentar a sala, nunca é impedido por ela.
+
+### Impactos
+- SPECs: SPEC-03 §9 (nota sobre RF-006). INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança de stack; reaproveita a regra de `app/domain/layout.py`.
+- Dados e permissões: sem mudança e sem migração.
+- Issues e cards: ajuste ligado à #21 (já concluída), registrado nela por comentário; sem Issue nova.
+- Testes: `tests/test_exclusoes_servico.py`.
+
+### Validação
+`tests/test_exclusoes_servico.py` (ícone cortado → recusado, com tamanhos Pequeno e Grande; encostado na parede → aceito; renomear ou aumentar a sala com ícone já cortado → aceito); suíte com 565 testes aprovados em 2026-12-27. Entrega autorizada pelo estudante; sem teste manual registrado.

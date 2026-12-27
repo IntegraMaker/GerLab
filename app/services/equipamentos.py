@@ -150,15 +150,10 @@ def perifericos_de(equipamento):
 
 
 def fora_da_sala(sala, largura, comprimento):
-    """Equipamentos ativos da sala cuja posição passaria das novas medidas (RF-006, ALT-005).
-
-    Fica fora quem tem x maior que a largura ou y maior que o comprimento.
-    """
-    return db.session.execute(
-        db.select(Equipamento).where(Equipamento.sala_id == sala.id)
-        .where((Equipamento.pos_x > largura) | (Equipamento.pos_y > comprimento))
-        .order_by(func.lower(Equipamento.nome), Equipamento.id)
-    ).scalars().all()
+    """Equipamentos ativos da sala cujo ícone não caberia inteiro nas novas medidas
+    (RF-006, ALT-005, ALT-008). Vale a mesma regra de mover o equipamento."""
+    return [e for e in listar(sala)
+            if not regras.cabe_na_sala(e.pos_x, e.pos_y, e.tamanho.metros, largura, comprimento)]
 
 
 def primeira_celula_livre(largura, comprimento, ocupadas):

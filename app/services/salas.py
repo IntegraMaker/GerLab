@@ -22,7 +22,7 @@ from app.services import equipamentos as servico_equipamentos
 
 MSG_NOME_REPETIDO = "Já existe uma sala com este nome neste bloco."
 MSG_DIMENSAO = "Informe um número maior que 0 e até 100, com no máximo duas casas decimais (ex.: 12,5)."
-MSG_FORA = ("Com essas medidas, os equipamentos abaixo ficariam fora da sala. "
+MSG_FORA = ("Com essas medidas, os equipamentos abaixo ficariam fora da sala, inteiros ou em parte. "
             "Reposicione-os antes de reduzir a sala.")
 LIMITE_M = Decimal("100")
 
@@ -76,7 +76,11 @@ def editar(autor, sala, nome, bloco, largura, comprimento, observacoes=""):
 
     # Trava a sala: ninguém cadastra equipamento nela enquanto conferimos as medidas.
     _travar(sala)
-    fora = servico_equipamentos.fora_da_sala(sala, dados["largura_m"], dados["comprimento_m"])
+    # Só ao diminuir: trocar o nome ou aumentar a sala não deixa ninguém fora (ALT-008).
+    diminuiu = (dados["largura_m"] < sala.largura_m
+                or dados["comprimento_m"] < sala.comprimento_m)
+    fora = diminuiu and servico_equipamentos.fora_da_sala(
+        sala, dados["largura_m"], dados["comprimento_m"])
     if fora:
         return {"geral": [MSG_FORA], "fora": fora}
 
