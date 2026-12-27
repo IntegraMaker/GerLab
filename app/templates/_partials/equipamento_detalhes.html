@@ -3,7 +3,9 @@
 {% if detalhes %}
   {% set e = detalhes.equipamento %}
   {% set texto, icone, cor = e.rotulo_status %}
-  <div class="d-flex align-items-center gap-2 mb-2">
+  {# O que está gravado: o js/planta.js põe o ícone exatamente aqui. #}
+  <div class="d-flex align-items-center gap-2 mb-2" id="posicao-gravada" data-id="{{ e.id }}"
+       data-x="{{ e.pos_x }}" data-y="{{ e.pos_y }}" data-lado="{{ e.tamanho.value }}">
     <i class="bi bi-{{ e.categoria.icone }} fs-3" aria-hidden="true"></i>
     <div class="text-break">
       <h2 class="h5 fw-bold mb-0">{{ e.nome }}</h2>
@@ -40,6 +42,7 @@
       <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.excluir_equipamento', equipamento_id=e.id) }}">Excluir</a>
     {% endif %}
   </div>
+  {% if pode(current_user, Acao.MOVER_EQUIPAMENTOS) %}{% include "_partials/posicao_form.html" %}{% endif %}
 {% else %}
   <p class="mb-0">Este equipamento não está mais nesta sala. Recarregue a página para atualizar a planta.</p>
 {% endif %}

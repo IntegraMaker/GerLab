@@ -93,6 +93,9 @@
 | Histórico do equipamento em página própria, aberta pelo painel da planta, montada a partir do `log_evento`; o mais recente em cima | RF-017; P-020 | Decisão (aprovada pelo estudante em 2026-12-25, Issue #20) |
 | O histórico inclui cadastro, edição, exclusão e transferência dos periféricos do equipamento | RF-017; P-020 | Decisão (aprovada pelo estudante em 2026-12-25, Issue #20) |
 | Histórico de equipamento excluído: Administrador vê, com aviso; Estudante e Servidor recebem 404 | RF-017; P-020 | Decisão (aprovada pelo estudante em 2026-12-25, Issue #20) |
+| Borda: o ícone inteiro precisa caber na sala; sobreposição: ícones quadrados com folga de 5 cm (0,5 m entre dois Pequenos lado a lado) | RF-009; ALT-006; P-021 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #21) |
+| Ao soltar, o ícone fica onde foi solto (em centímetros), sem grade; soltar já grava | RF-009; P-021 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #21) |
+| Teclado: setas movem 10 cm, Enter grava, Esc cancela; formulário de X, Y e tamanho no painel, sem JavaScript | RF-009; P-021 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #21) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |

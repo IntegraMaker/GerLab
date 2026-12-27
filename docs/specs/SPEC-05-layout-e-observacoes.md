@@ -47,6 +47,10 @@ Servidor, Administrador.
 ## 7. Dependências, dúvidas e pendências
 
 - Depende de: SPEC-03, SPEC-04.
-- [Decisão] Sobreposição = distância < 0,5 m entre os centros dos ícones (coerente com a grade de 0,5 m).
+- [Decisão, substituída em 2026-12-27 pela regra dos quadrados, abaixo] Sobreposição = distância < 0,5 m entre os centros dos ícones (coerente com a grade de 0,5 m).
 - [Decisão] Editor de observações sem biblioteca externa: botões que inserem a marcação básica num `<textarea>` e prévia sanitizada no servidor via HTMX.
-- *[ALT-006, 2026-12-19]* A distância mínima de 0,5 m vale entre ícones Pequenos. Com ícones maiores, a regra passa a considerar o tamanho de cada um. Pendência: definir o cálculo exato de sobreposição e de borda no início da P-021.
+- *[ALT-006, 2026-12-19]* A distância mínima de 0,5 m vale entre ícones Pequenos. Com ícones maiores, a regra passa a considerar o tamanho de cada um. Pendência: definir o cálculo exato de sobreposição e de borda no início da P-021. *(Resolvida em 2026-12-27, abaixo.)*
+- [Decisão 2026-12-27, Issue #21] **Borda:** o ícone inteiro precisa caber na sala, ou seja, o centro fica a pelo menos meio ícone de cada parede (encostar pode).
+- [Decisão 2026-12-27, Issue #21] **Sobreposição:** os ícones são quadrados e precisa sobrar uma folga de 5 cm entre eles. São recusados quando, na largura e no comprimento ao mesmo tempo, a distância entre os centros é menor que a soma das metades dos lados + 0,05 m. Entre dois Pequenos lado a lado continua 0,5 m; na diagonal a regra ficou mais exigente, para as pontas não se cobrirem. Vale também para a posição automática de equipamento novo.
+- [Decisão 2026-12-27, Issue #21] **Posição livre:** o ícone fica onde foi solto (em centímetros), sem grudar numa grade.
+- [Decisão 2026-12-27, Issue #21] Soltar grava na hora. Teclado: setas movem 10 cm, Enter grava, Esc (ou sair do ícone) cancela. O formulário de X, Y e tamanho fica no painel de detalhes e funciona sem JavaScript.

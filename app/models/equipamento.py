@@ -3,9 +3,11 @@
 - Nasce VERDE (RF-007). As outras mudanças de status chegam com as SPEC-06/07.
 - Posição (pos_x, pos_y) em metros, a partir do canto da sala: x anda na largura,
   y no comprimento. Numeric(5, 2) guarda o valor exato, como as dimensões da sala.
+- `tamanho` é o lado do ícone na planta (ALT-006; Issue #21).
 - `foto` guarda só o nome aleatório criado por app/services/imagens.py (ou nada).
 """
 import enum
+from decimal import Decimal
 
 from app.domain.exclusao import ExclusaoLogicaMixin
 from app.extensions import db
@@ -19,6 +21,21 @@ class StatusEquipamento(enum.Enum):
     VERDE = "VERDE"         # Operacional
     AMARELO = "AMARELO"     # Em manutenção
     VERMELHO = "VERMELHO"   # Falha
+
+
+class TamanhoIcone(enum.Enum):
+    """Tamanho do ícone na planta (ALT-006): o valor é o lado do quadrado, em metros."""
+    PEQUENO = "0.45"
+    MEDIO = "0.90"
+    GRANDE = "1.35"
+
+    @property
+    def metros(self):
+        return Decimal(self.value)
+
+    @property
+    def rotulo(self):
+        return {"PEQUENO": "Pequeno", "MEDIO": "Médio", "GRANDE": "Grande"}[self.name]
 
 
 ROTULOS_STATUS = {   # SPEC-04 RNF-005: texto + ícone, nunca só a cor
@@ -41,6 +58,8 @@ class Equipamento(ExclusaoLogicaMixin, db.Model):
     foto = db.Column(db.String(40), nullable=True)
     pos_x = db.Column(db.Numeric(5, 2), nullable=False)
     pos_y = db.Column(db.Numeric(5, 2), nullable=False)
+    tamanho = db.Column(db.Enum(TamanhoIcone, name="tamanho_icone"), nullable=False,
+                        default=TamanhoIcone.PEQUENO)
     status = db.Column(db.Enum(StatusEquipamento, name="status_equipamento"), nullable=False,
                        default=StatusEquipamento.VERDE)
     # Guardado na exclusão, para a futura restauração (SPEC-03 §5).

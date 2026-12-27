@@ -74,3 +74,8 @@
 .gerlab-planta .icone { font-family: "bootstrap-icons"; }
 .gerlab-planta .selo { fill: currentColor; stroke: #FFFFFF; stroke-width: 1.5; }
 .gerlab-planta .marca { fill: #FFFFFF; }
+/* Editar layout (Issue #21) */
+#layout-aviso.reservado { min-height: 4rem; }   /* a planta não pula quando o aviso aparece */
+.gerlab-planta-area.editando .equipamento { cursor: move; touch-action: none; }
+.gerlab-planta .equipamento.movendo { opacity: 0.7; }
+.gerlab-planta .equipamento.movendo .fundo { stroke: #0B5ED7; stroke-width: 3; stroke-dasharray: 5 3; }

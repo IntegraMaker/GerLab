@@ -1,0 +1,33 @@
+{# Mover sem arrastar e mudar o tamanho do ícone (SPEC-05 RF-009, ALT-006; Issue #21).
+   Funciona sem JavaScript. #}
+{% set campos = digitado or {"x": ("%.2f"|format(e.pos_x)).replace(".", ","),
+                             "y": ("%.2f"|format(e.pos_y)).replace(".", ","), "tamanho": e.tamanho.name} %}
+<form class="border-top mt-3 pt-3" method="post" action="{{ url_for('labs.posicionar', equipamento_id=e.id) }}"
+      hx-post="{{ url_for('labs.posicionar', equipamento_id=e.id) }}" hx-target="#detalhes"
+      aria-labelledby="titulo-posicao">
+  <h3 class="small fw-bold text-body-secondary" id="titulo-posicao">Posição e tamanho na planta</h3>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="formulario" value="1">
+  <div class="row g-2">
+    <div class="col-6">
+      <label class="form-label small mb-1" for="posicao-x">X (m)</label>
+      <input class="form-control" id="posicao-x" name="x" inputmode="decimal" autocomplete="off" required
+             value="{{ campos.x }}" aria-describedby="posicao-ajuda">
+    </div>
+    <div class="col-6">
+      <label class="form-label small mb-1" for="posicao-y">Y (m)</label>
+      <input class="form-control" id="posicao-y" name="y" inputmode="decimal" autocomplete="off" required
+             value="{{ campos.y }}" aria-describedby="posicao-ajuda">
+    </div>
+    <div class="col-12">
+      <label class="form-label small mb-1" for="posicao-tamanho">Tamanho do ícone</label>
+      <select class="form-select" id="posicao-tamanho" name="tamanho">
+        {% for t in tamanhos %}
+          <option value="{{ t.name }}" {% if campos.tamanho == t.name %}selected{% endif %}>{{ t.rotulo }} ({{ t.value.replace(".", ",") }} m)</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <p class="form-text" id="posicao-ajuda">Centro do ícone: X a partir da parede da esquerda e Y a partir da parede de cima.</p>
+  <button class="btn btn-sm btn-primary" type="submit">Salvar posição</button>
+</form>

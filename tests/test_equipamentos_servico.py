@@ -109,13 +109,13 @@ def test_segundo_vai_para_a_celula_ao_lado(contexto, banco):
 
 def test_celula_perto_de_equipamento_movido_e_pulada():
     # Alguém (Issue #21) pôs um equipamento em (0,5; 0,3): as duas primeiras células
-    # ficam a menos de 0,5 m dele e são puladas.
-    assert servico.primeira_celula_livre(D("3"), D("3"), [(D("0.5"), D("0.3"))]) == (D("1.25"), D("0.25"))
+    # ficam em cima dele e são puladas.
+    assert servico.primeira_celula_livre(D("3"), D("3"), [(D("0.5"), D("0.3"), D("0.45"))]) == (D("1.25"), D("0.25"))
 
 
 def test_sala_cheia_ou_menor_que_uma_celula_nao_tem_vaga():
     assert servico.primeira_celula_livre(D("0.4"), D("5"), []) is None
-    cheia = [(D("0.25"), D("0.25")), (D("0.75"), D("0.25"))]
+    cheia = [(D("0.25"), D("0.25"), D("0.45")), (D("0.75"), D("0.25"), D("0.45"))]
     assert servico.primeira_celula_livre(D("1"), D("0.5"), cheia) is None
 
 

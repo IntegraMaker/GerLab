@@ -7,7 +7,7 @@ Quem pode usar (só Administrador) é conferido na rota, pelo @exige.
 Regras desta etapa:
 - Categoria obrigatória e do tipo EQUIPAMENTO (periférico é outra coisa).
 - Nasce VERDE e vai sozinho para a primeira célula livre de uma grade de 0,5 m
-  (RF-010; decisão da Issue #16). Mover fica para a Issue #21.
+  (RF-010; decisão da Issue #16). Mover: app/services/layout.py (Issue #21).
 - Uma sala aceita no máximo SALA_MAX_EQUIPAMENTOS (200) equipamentos ativos (RNF-007).
 - Foto opcional, conferida por app/services/imagens.py. Se a foto for recusada,
   o erro sobe (ImagemInvalida / ImagemGrandeDemais) e nada é gravado no banco.
@@ -19,14 +19,15 @@ from decimal import Decimal
 from flask import current_app
 from sqlalchemy import func
 
+from app.domain import layout as regras
 from app.domain.auditoria import registrar_evento
 from app.extensions import db
-from app.models import Categoria, Equipamento, Periferico, Sala, StatusEquipamento, TipoCategoria
+from app.models import (Categoria, Equipamento, Periferico, Sala, StatusEquipamento, TamanhoIcone,
+                        TipoCategoria)
 from app.models.equipamento import DESCRICAO_MAX, LOCALIZACAO_MAX, NOME_MAX
 from app.services import imagens
 
-CELULA_M = Decimal("0.5")          # tamanho da célula da grade (PLAN §2, RF-010)
-DISTANCIA_MINIMA_M = Decimal("0.5")  # mais perto que isso = sobreposto (RF-009)
+CELULA_M = Decimal("0.5")   # tamanho da célula da grade (PLAN §2, RF-010)
 
 MSG_CATEGORIA = "Escolha uma categoria de equipamento."
 MSG_SEM_ESPACO = "Não há espaço livre na planta desta sala para mais um equipamento."
@@ -70,7 +71,7 @@ def criar(autor, sala, nome, categoria_id, descricao="", observacoes="", localiz
     # Trava a linha da sala até o commit: dois cadastros ao mesmo tempo não
     # passam juntos do limite nem caem na mesma célula.
     db.session.execute(db.select(Sala.id).where(Sala.id == sala.id).with_for_update())
-    ocupadas = _posicoes_ocupadas(sala)
+    ocupadas = _lugares_ocupados(sala)
     if len(ocupadas) >= limite_por_sala():
         return None, {"geral": [msg_limite()]}
     posicao = primeira_celula_livre(sala.largura_m, sala.comprimento_m, ocupadas)
@@ -81,10 +82,11 @@ def criar(autor, sala, nome, categoria_id, descricao="", observacoes="", localiz
     nome_foto = imagens.salvar(foto) if _tem_arquivo(foto) else None
 
     equipamento = Equipamento(sala_id=sala.id, foto=nome_foto, status=StatusEquipamento.VERDE,
+                              tamanho=TamanhoIcone.PEQUENO,
                               pos_x=posicao[0], pos_y=posicao[1], **dados)
     db.session.add(equipamento)
     db.session.flush()   # gera o id para o log
-    registrar_evento(autor, "Equipamento", equipamento.id, "CRIAR", novo=_foto(equipamento))
+    registrar_evento(autor, "Equipamento", equipamento.id, "CRIAR", novo=retrato(equipamento))
     return equipamento, {}
 
 
@@ -107,12 +109,12 @@ def editar(autor, equipamento, nome, categoria_id, descricao="", observacoes="",
     if all(getattr(equipamento, campo) == valor for campo, valor in dados.items()):
         return {}, None   # nada mudou: nada a registrar
 
-    antes = _foto(equipamento)
+    antes = retrato(equipamento)
     foto_antiga = equipamento.foto if "foto" in dados and dados["foto"] != equipamento.foto else None
     for campo, valor in dados.items():
         setattr(equipamento, campo, valor)
     registrar_evento(autor, "Equipamento", equipamento.id, "EDITAR",
-                     anterior=antes, novo=_foto(equipamento))
+                     anterior=antes, novo=retrato(equipamento))
     return {}, foto_antiga
 
 
@@ -128,7 +130,7 @@ def excluir(autor, equipamento, exclusao_id=None):
     perifericos = perifericos_de(equipamento)
     equipamento.status_antes_exclusao = equipamento.status
     exclusao_id = equipamento.excluir(autor, exclusao_id)
-    registrar_evento(autor, "Equipamento", equipamento.id, "EXCLUIR", anterior=_foto(equipamento),
+    registrar_evento(autor, "Equipamento", equipamento.id, "EXCLUIR", anterior=retrato(equipamento),
                      novo={"exclusao_id": str(exclusao_id)})
     for periferico in perifericos:
         periferico.excluir(autor, exclusao_id)
@@ -160,34 +162,33 @@ def fora_da_sala(sala, largura, comprimento):
 
 
 def primeira_celula_livre(largura, comprimento, ocupadas):
-    """Centro da primeira célula de 0,5 m sem equipamento a menos de 0,5 m.
+    """Centro da primeira célula de 0,5 m onde cabe um ícone Pequeno sem cobrir ninguém.
+
+    `ocupadas`: [(x, y, lado do ícone)] dos equipamentos que já estão na sala.
 
     Percorre linha por linha (y), da esquerda para a direita (x), a partir do canto.
     Devolve (x, y) em metros ou None se a sala estiver cheia (ou for menor que uma célula).
     """
-    meia = CELULA_M / 2
+    meia, lado = CELULA_M / 2, TamanhoIcone.PEQUENO.metros
     colunas = int(Decimal(largura) // CELULA_M)
     linhas = int(Decimal(comprimento) // CELULA_M)
     for j in range(linhas):
         y = meia + CELULA_M * j
         for i in range(colunas):
             x = meia + CELULA_M * i
-            if all(_longe(x, y, ox, oy) for ox, oy in ocupadas):
+            if not any(regras.cobre(x, y, lado, *ocupada) for ocupada in ocupadas):
                 return x, y
     return None
 
 
 # --- Ajudantes ---------------------------------------------------------------------
 
-def _longe(x, y, ox, oy):
-    """Distância entre centros >= 0,5 m (comparando os quadrados, sem raiz)."""
-    return (x - ox) ** 2 + (y - oy) ** 2 >= DISTANCIA_MINIMA_M ** 2
-
-
-def _posicoes_ocupadas(sala):
-    return db.session.execute(
-        db.select(Equipamento.pos_x, Equipamento.pos_y).where(Equipamento.sala_id == sala.id)
+def _lugares_ocupados(sala):
+    linhas = db.session.execute(
+        db.select(Equipamento.pos_x, Equipamento.pos_y, Equipamento.tamanho)
+        .where(Equipamento.sala_id == sala.id)
     ).all()
+    return [(x, y, tamanho.metros) for x, y, tamanho in linhas]
 
 
 def _tem_arquivo(foto):
@@ -250,9 +251,11 @@ def categoria_travada(categoria_id):
     ).scalar_one_or_none()
 
 
-def _foto(equipamento):
+def retrato(equipamento):
+    """Os dados do equipamento neste instante, para o log de auditoria."""
     return {"nome": equipamento.nome, "categoria_id": equipamento.categoria_id,
             "descricao": equipamento.descricao, "observacoes": equipamento.observacoes,
             "localizacao": equipamento.localizacao, "foto": equipamento.foto,
             "sala_id": equipamento.sala_id, "pos_x": f"{equipamento.pos_x:.2f}",
-            "pos_y": f"{equipamento.pos_y:.2f}", "status": equipamento.status.name}
+            "pos_y": f"{equipamento.pos_y:.2f}", "tamanho": equipamento.tamanho.name,
+            "status": equipamento.status.name}

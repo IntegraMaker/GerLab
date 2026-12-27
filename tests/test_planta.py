@@ -16,7 +16,7 @@ from app.services import equipamentos, planta, salas
 
 SENHA = "Segredo123"
 V, A, F = StatusEquipamento.VERDE, StatusEquipamento.AMARELO, StatusEquipamento.VERMELHO
-ACOES_ADMIN = ("Editar", "Excluir", "/admin/")
+ACOES_ADMIN = (">Editar<", "Excluir", "/admin/")   # "Editar layout" (Issue #21) é outra coisa
 
 
 def _req(cliente, url, **kwargs):

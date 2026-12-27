@@ -191,7 +191,7 @@ Todos os ícones têm o mesmo tamanho (0,45 m). A SPEC-05 não previa mudar o ta
 - Pendência: o cálculo exato de sobreposição e de borda com tamanhos diferentes é definido com o estudante no início da #21.
 
 ### Validação
-Pendente (Issue #21).
+Testes 5 e 6 da #21: `tests/test_layout.py` (Pequeno → Grande com espaço → gravado com log; cobrindo vizinho ou saindo da sala → recusado; Estudante → 403); suíte com 560 testes aprovados em 2026-12-27. Cálculo de borda e sobreposição definido com o estudante (SPEC-05 §7). Mudança de tamanho e arrastar testados pelo estudante no navegador.
 
 ## ALT-007 — Barra para escolher a quantidade de zoom da planta
 - Data: 2026-12-19

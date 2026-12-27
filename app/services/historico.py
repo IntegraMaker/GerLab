@@ -15,14 +15,14 @@ from sqlalchemy.orm import joinedload
 
 from app.domain.exclusao import INCLUIR_EXCLUIDOS
 from app.extensions import db
-from app.models import Categoria, Equipamento, LogEvento, Sala, StatusEquipamento
+from app.models import Categoria, Equipamento, LogEvento, Sala, StatusEquipamento, TamanhoIcone
 from app.models.equipamento import ROTULOS_STATUS
 
 TEXTO_LONGO = 120   # acima disso, a página mostra o texto recolhido
 
 CAMPOS = {   # campo no log → como aparece na página, nesta ordem
     "nome": "Nome", "categoria_id": "Categoria", "sala_id": "Sala",
-    "equipamento_id": "Equipamento", "status": "Status", "localizacao": "Localização",
+    "equipamento_id": "Equipamento", "status": "Status", "tamanho": "Tamanho do ícone", "localizacao": "Localização",
     "descricao": "Descrição", "observacoes": "Observações",
 }
 
@@ -90,11 +90,19 @@ def _titulo(registro):
         return f"transferiu {alvo}", "arrow-left-right"
     if _mudou("status", antes, depois):
         return f"mudou o status d{alvo}", "activity"
+    if _mudou_de_lugar(antes, depois):
+        return f"moveu {alvo} na sala", "arrows-move"
+    if _mudou("tamanho", antes, depois):
+        return f"mudou o tamanho do ícone d{alvo}", "arrows-angle-expand"
     return f"editou {alvo}", "pencil"
 
 
 def _mudou(campo, antes, depois):
     return campo in antes and campo in depois and antes[campo] != depois[campo]
+
+
+def _mudou_de_lugar(antes, depois):
+    return any(_mudou(eixo, antes, depois) for eixo in ("pos_x", "pos_y"))
 
 
 def _mudancas(registro, nomes):
@@ -103,7 +111,7 @@ def _mudancas(registro, nomes):
     mudancas = [Mudanca(rotulo, _texto(campo, antes[campo], nomes),
                         _texto(campo, depois[campo], nomes))
                 for campo, rotulo in CAMPOS.items() if _mudou(campo, antes, depois)]
-    if any(_mudou(eixo, antes, depois) for eixo in ("pos_x", "pos_y")):
+    if _mudou_de_lugar(antes, depois):
         mudancas.append(Mudanca("Posição", _posicao(antes), _posicao(depois)))
     if _mudou("foto", antes, depois):   # o nome do arquivo é aleatório: não diz nada a ninguém
         mudancas.append(Mudanca("Foto", "com foto" if antes["foto"] else "sem foto",
@@ -116,6 +124,8 @@ def _texto(campo, valor, nomes):
         return nomes[campo].get(valor, "(não encontrado)")
     if campo == "status":
         return ROTULOS_STATUS[StatusEquipamento[valor]][0]
+    if campo == "tamanho":
+        return TamanhoIcone[valor].rotulo
     return valor or "(vazio)"
 
 

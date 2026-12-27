@@ -1,8 +1,9 @@
-// Planta da sala: escolher equipamento (Issue #18), zoom e pan (Issue #19).
+// Planta da sala: escolher equipamento (Issue #18), zoom e pan (Issue #19),
+// editar o layout (Issue #21).
 //
 // Ideia central: o viewBox diz que PEDAÇO da sala aparece. Para aproximar,
-// mostramos um pedaço menor no mesmo espaço da tela. As posições dos
-// equipamentos (em metros) nunca mudam aqui.
+// mostramos um pedaço menor no mesmo espaço da tela. O zoom nunca muda a
+// posição dos equipamentos (em metros); só o modo "Editar layout" muda.
 (function () {
   var planta = document.getElementById("planta");
   if (!planta) return;
@@ -90,6 +91,7 @@
 
   function teclado(evento) {
     if (evento.ctrlKey || evento.altKey || evento.metaKey) return;   // ex.: Ctrl + é do navegador
+    if (tecladoLayout(evento)) { evento.preventDefault(); return; }
     var seta = SETAS[evento.key];
     if (seta && evento.target === barra) return;   // na barra, a seta muda o zoom
     if (evento.key === "+" || evento.key === "=") aplicarZoom(PASSO_ZOOM, centro());
@@ -106,14 +108,146 @@
   // Tab chegou a um ícone fora do pedaço visível: traz o ícone para o centro.
   planta.addEventListener("focusin", function (evento) {
     var icone = evento.target.closest("a.equipamento");
-    if (!icone || zoom === 1 || !icone.matches(":focus-visible")) return;
-    var lugar = icone.transform.baseVal.consolidate().matrix;   // e, f = pos_x, pos_y em metros
-    var margem = 0.25;
-    if (lugar.e - margem < x || lugar.e + margem > x + largura / zoom ||
-        lugar.f - margem < y || lugar.f + margem > y + comprimento / zoom) {
-      mostrar(zoom, lugar.e - largura / zoom / 2, lugar.f - comprimento / zoom / 2);
-    }
+    if (icone && icone.matches(":focus-visible")) trazerParaVista(icone);
   });
+
+  function trazerParaVista(icone) {
+    if (zoom === 1) return;
+    var lugar = lugarDe(icone), margem = icone.dataset.lado / 2;
+    if (lugar.x - margem < x || lugar.x + margem > x + largura / zoom ||
+        lugar.y - margem < y || lugar.y + margem > y + comprimento / zoom) {
+      mostrar(zoom, lugar.x - largura / zoom / 2, lugar.y - comprimento / zoom / 2);
+    }
+  }
+
+  // --- Editar layout (Issue #21) ---------------------------------------------------
+  //
+  // Aqui o ícone só muda de lugar na tela. Quem decide se pode é o servidor: a resposta
+  // traz a posição gravada (#posicao-gravada) e o ícone vai para ela, aceita ou recusada.
+
+  var PASSO_TECLA_M = 0.1;
+  var LADO_DESENHO = 45;             // o ícone é desenhado com 45 unidades de lado
+  var botaoEditar = document.getElementById("editar-layout");   // não existe para o Estudante
+  var aviso = document.getElementById("layout-aviso");
+  var editando = false;
+  var arrastado = null;              // { icone, dx, dy }: ícone preso ao ponteiro
+  var tentouMover = false;           // arrastou um ícone com o modo desligado
+  var pendente = null;               // ícone movido pelas setas e ainda não gravado
+  var salvando = new Set();          // ids à espera da resposta do servidor
+
+  function lugarDe(icone) {
+    var matriz = icone.transform.baseVal.consolidate().matrix;   // e, f = x, y em metros
+    return { x: matriz.e, y: matriz.f };
+  }
+
+  function desenhar(icone, lugarX, lugarY) {
+    icone.setAttribute("transform", "translate(" + lugarX + " " + lugarY + ") scale(" +
+                       icone.dataset.lado / LADO_DESENHO + ")");
+  }
+
+  // Guarda onde o ícone está gravado, para poder voltar.
+  function lembrar(icone) {
+    if (icone.dataset.x !== undefined) return;
+    var lugar = lugarDe(icone);
+    icone.dataset.x = lugar.x;
+    icone.dataset.y = lugar.y;
+  }
+
+  function voltar(icone) {
+    desenhar(icone, icone.dataset.x, icone.dataset.y);
+    icone.classList.remove("movendo");
+  }
+
+  function avisar(texto) {
+    aviso.replaceChildren();
+    if (!texto) return;
+    var caixa = document.createElement("div");
+    caixa.className = "alert alert-warning py-2 mb-3";
+    caixa.textContent = texto;
+    aviso.append(caixa);
+  }
+
+  function gravar(icone) {
+    var lugar = lugarDe(icone), id = icone.dataset.id;
+    salvando.add(id);
+    marcar(icone);
+    htmx.ajax("POST", "/equipamentos/" + id + "/posicao", {
+      source: icone, target: "#detalhes", swap: "innerHTML",
+      values: { x: lugar.x.toFixed(2), y: lugar.y.toFixed(2) }
+    }).catch(function () {});   // a falha é tratada em htmx:afterRequest
+  }
+
+  function cancelarTeclado(texto) {
+    if (!pendente) return;
+    voltar(pendente);
+    pendente = null;
+    avisar(texto);
+  }
+
+  // Devolve true se a tecla foi usada para mover um equipamento.
+  function tecladoLayout(evento) {
+    var icone = editando && evento.target.closest("a.equipamento");
+    if (!icone) return false;
+    var seta = SETAS[evento.key];
+    if (seta) {
+      if (salvando.has(icone.dataset.id)) return true;
+      if (pendente !== icone) lembrar(icone);
+      pendente = icone;
+      icone.classList.add("movendo");
+      var lugar = lugarDe(icone), meio = icone.dataset.lado / 2;
+      desenhar(icone, limitar(lugar.x + seta[0] * PASSO_TECLA_M, meio, largura - meio),
+               limitar(lugar.y + seta[1] * PASSO_TECLA_M, meio, comprimento - meio));
+      trazerParaVista(icone);
+      return true;
+    }
+    if (pendente !== icone) return false;   // Enter sem mover continua abrindo os detalhes
+    if (evento.key === "Enter") { pendente = null; gravar(icone); return true; }
+    if (evento.key === "Escape") { cancelarTeclado("Movimento cancelado."); return true; }
+    return false;
+  }
+
+  if (botaoEditar && window.htmx) {
+    botaoEditar.hidden = false;
+    botaoEditar.addEventListener("click", function () {
+      editando = !editando;
+      botaoEditar.setAttribute("aria-pressed", editando);
+      botaoEditar.classList.toggle("active", editando);
+      area.classList.toggle("editando", editando);
+      aviso.classList.toggle("reservado", editando);   // o aviso não empurra a planta
+      document.getElementById("layout-dica").hidden = !editando;
+      avisar("");
+    });
+    // Saiu do ícone sem apertar Enter: nada foi gravado, então ele volta.
+    planta.addEventListener("focusout", function (evento) {
+      if (pendente && document.hasFocus() && evento.target.closest("a.equipamento") === pendente) {
+        cancelarTeclado("O equipamento voltou ao lugar: use Enter para gravar o movimento.");
+      }
+    });
+  }
+
+  // A resposta chegou e o painel já foi trocado.
+  document.body.addEventListener("htmx:afterRequest", function (evento) {
+    var pedido = /^\/equipamentos\/(\d+)\/posicao$/.exec(evento.detail.pathInfo.requestPath);
+    if (!pedido) return;
+    salvando.delete(pedido[1]);
+    var icone = planta.querySelector('a.equipamento[data-id="' + pedido[1] + '"]');
+    if (icone && icone.dataset.x !== undefined && icone !== pendente) voltar(icone);
+    if ([200, 403, 409, 422].indexOf(evento.detail.xhr.status) < 0) {   // estes já trazem mensagem
+      avisar("Não foi possível gravar. Recarregue a página e tente de novo.");
+    }
+    aviso.scrollIntoView({ block: "nearest" });
+  });
+
+  // O painel sempre diz o que está gravado: o ícone acompanha.
+  function acompanharPainel() {
+    var gravado = document.getElementById("posicao-gravada");
+    var icone = gravado && planta.querySelector('a.equipamento[data-id="' + gravado.dataset.id + '"]');
+    if (!icone || icone === pendente || (arrastado && arrastado.icone === icone)) return;
+    icone.dataset.x = gravado.dataset.x;
+    icone.dataset.y = gravado.dataset.y;
+    icone.dataset.lado = gravado.dataset.lado;
+    if (!salvando.has(icone.dataset.id)) voltar(icone);
+  }
 
   // --- Roda do mouse: só com Ctrl; sozinha, rola a página -------------------------
 
@@ -143,7 +277,18 @@
     if (dedos.size === 1) {
       inicio = { x: evento.clientX, y: evento.clientY };
       arrastou = false;
+      var icone = evento.target.closest("a.equipamento");
+      // Ampliada, arrastar com o modo desligado move a planta: não é engano.
+      tentouMover = Boolean(icone && botaoEditar && !editando && zoom === 1);
+      if (icone && editando && !salvando.has(icone.dataset.id)) {
+        cancelarTeclado("Movimento cancelado.");
+        lembrar(icone);
+        // Distância entre o ponteiro e o centro: o ícone não "pula" ao ser pego.
+        var ponto = paraMetros(evento.clientX, evento.clientY), lugar = lugarDe(icone);
+        arrastado = { icone: icone, dx: lugar.x - ponto.x, dy: lugar.y - ponto.y };
+      }
     } else {
+      largarSemGravar();
       arrastou = true;   // pinça nunca conta como clique
     }
   });
@@ -168,19 +313,42 @@
       if (Math.hypot(agora.x - inicio.x, agora.y - inicio.y) < ARRASTO_MIN_PX) return;
       arrastou = true;
       planta.setPointerCapture(evento.pointerId);   // continua mesmo se sair da planta
+      if (arrastado) arrastado.icone.classList.add("movendo");
     }
     dedos.set(evento.pointerId, agora);
-    if (zoom > 1) moverPixels(agora.x - antes.x, agora.y - antes.y);
+    if (arrastado) {
+      var ponto = paraMetros(agora.x, agora.y);
+      desenhar(arrastado.icone, ponto.x + arrastado.dx, ponto.y + arrastado.dy);
+    } else if (zoom > 1) moverPixels(agora.x - antes.x, agora.y - antes.y);
   });
 
-  function soltar(evento) { dedos.delete(evento.pointerId); }
+  function largarSemGravar() {
+    if (arrastado) voltar(arrastado.icone);
+    arrastado = null;
+  }
+
+  function soltar(evento) {
+    if (!dedos.delete(evento.pointerId)) return;
+    if (tentouMover && arrastou && evento.type === "pointerup") {
+      avisar("Para mover o equipamento, clique antes em “Editar layout”.");
+      aviso.scrollIntoView({ block: "nearest" });
+    }
+    tentouMover = false;
+    if (!arrastado) return;
+    if (evento.type === "pointercancel" || !arrastou) { largarSemGravar(); return; }
+    var icone = arrastado.icone;
+    arrastado = null;
+    gravar(icone);
+  }
   // Na janela: o botão pode ser solto fora da planta.
   window.addEventListener("pointerup", soltar);
   window.addEventListener("pointercancel", soltar);
 
   // Dois dedos são sempre a pinça da planta, nunca a rolagem da página.
+  // Com um equipamento preso ao dedo, a página também não rola.
   function segurarPinca(evento) {
-    if (evento.touches.length > 1 && evento.cancelable) evento.preventDefault();
+    var levando = arrastado && evento.type === "touchmove";
+    if ((evento.touches.length > 1 || levando) && evento.cancelable) evento.preventDefault();
   }
   planta.addEventListener("touchstart", segurarPinca, { passive: false });
   planta.addEventListener("touchmove", segurarPinca, { passive: false });
@@ -203,15 +371,22 @@
     var icone = evento.target.closest("a.equipamento");
     if (!icone || !window.htmx) return;
     evento.preventDefault();
+    marcar(icone);
+  });
+
+  function marcar(icone) {
     planta.querySelectorAll("[aria-current]").forEach(function (outro) {
       outro.removeAttribute("aria-current");
     });
     icone.setAttribute("aria-current", "true");
-  });
+  }
 
   // No celular o painel fica abaixo da planta: leva a tela até ele.
   document.body.addEventListener("htmx:afterSwap", function (evento) {
-    if (evento.detail.target.id === "detalhes") {
+    if (evento.detail.target.id !== "detalhes") return;
+    acompanharPainel();
+    // Ao mover, a atenção fica na planta.
+    if (!/\/posicao$/.test(evento.detail.pathInfo.requestPath)) {
       evento.detail.target.scrollIntoView({ block: "nearest" });
     }
   });

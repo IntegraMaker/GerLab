@@ -32,6 +32,17 @@
         </ul>
       </div>
 
+      {% if pode(current_user, Acao.MOVER_EQUIPAMENTOS) %}
+        {% if equipamentos %}
+          {# Junto da planta, para continuar à vista em salas compridas. Só funciona com
+             JavaScript, que o mostra; sem ele, use o formulário dos detalhes. #}
+          <button type="button" class="btn btn-outline-primary align-self-start mb-3" id="editar-layout"
+                  aria-pressed="false" hidden><i class="bi bi-arrows-move" aria-hidden="true"></i> Editar layout</button>
+        {% endif %}
+        <p id="layout-dica" class="small text-body-secondary" hidden>Arraste um equipamento para mudar de lugar.
+          No teclado: Tab escolhe, as setas movem 10 cm, Enter grava e Esc cancela.</p>
+        <div id="layout-aviso" role="status">{% include "_partials/layout_aviso.html" %}</div>
+      {% endif %}
       {# 1 unidade do viewBox = 1 metro. O navegador amplia sem distorcer. #}
       <div id="planta-area" class="gerlab-planta-area">
       <svg id="planta" class="gerlab-planta" role="group" tabindex="-1" aria-labelledby="titulo-planta"
@@ -39,13 +50,14 @@
         <rect class="piso" width="{{ sala.largura_m|float }}" height="{{ sala.comprimento_m|float }}"/>
         {% for e in equipamentos %}
           {% set rotulo = e.categoria.nome ~ " " ~ e.nome ~ ", " ~ e.rotulo_status[0] %}
-          {# O desenho tem 0,45 m (menos que a distância mínima de 0,5 m, então não se sobrepõe)
-             e o centro dele fica exatamente em (pos_x, pos_y). #}
+          {# O desenho tem 45 unidades: escala 0,01 = 0,45 m (Pequeno), 0,02 = Médio, 0,03 = Grande.
+             O centro dele fica exatamente em (pos_x, pos_y). #}
           <a class="equipamento status-{{ e.status.name|lower }}" tabindex="0" aria-label="{{ rotulo }}"
+             data-id="{{ e.id }}" data-lado="{{ e.tamanho.value }}"
              href="{{ url_for('labs.planta', sala_id=sala.id, equipamento=e.id) }}"
              hx-get="{{ url_for('labs.detalhes_equipamento', equipamento_id=e.id) }}" hx-target="#detalhes"
              {% if detalhes and detalhes.equipamento.id == e.id %}aria-current="true"{% endif %}
-             transform="translate({{ e.pos_x|float }} {{ e.pos_y|float }}) scale(0.01)">
+             transform="translate({{ e.pos_x|float }} {{ e.pos_y|float }}) scale({{ (e.tamanho.metros / 45)|float }})">
             <title>{{ rotulo }}</title>
             <rect class="fundo" x="-22.5" y="-22.5" width="45" height="45" rx="6"/>
             <text class="icone" x="-2.5" y="14.5" font-size="32">{{ e.categoria.icone|codigo_icone }}</text>
