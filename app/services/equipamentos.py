@@ -9,6 +9,7 @@ Regras desta etapa:
 - Nasce VERDE e vai sozinho para a primeira célula livre de uma grade de 0,5 m
   (RF-010; decisão da Issue #16). Mover: app/services/layout.py (Issue #21).
 - Uma sala aceita no máximo SALA_MAX_EQUIPAMENTOS (200) equipamentos ativos (RNF-007).
+- Nome único entre os equipamentos ativos da sala, sem diferenciar maiúsculas (ALT-009).
 - Foto opcional, conferida por app/services/imagens.py. Se a foto for recusada,
   o erro sobe (ImagemInvalida / ImagemGrandeDemais) e nada é gravado no banco.
 - Excluir (Etapa 3) é lógico (RN-002): guarda o status e leva junto os periféricos.
@@ -21,6 +22,7 @@ from sqlalchemy import func
 
 from app.domain import layout as regras
 from app.domain.auditoria import registrar_evento
+from app.domain.erros import ConflitoDeEstado
 from app.extensions import db
 from app.models import (Categoria, Equipamento, Periferico, Sala, StatusEquipamento, TamanhoIcone,
                         TipoCategoria)
@@ -30,6 +32,7 @@ from app.services import imagens
 CELULA_M = Decimal("0.5")   # tamanho da célula da grade (PLAN §2, RF-010)
 
 MSG_CATEGORIA = "Escolha uma categoria de equipamento."
+MSG_NOME_REPETIDO = "Já existe um equipamento com este nome nesta sala."
 MSG_SEM_ESPACO = "Não há espaço livre na planta desta sala para mais um equipamento."
 
 
@@ -71,7 +74,9 @@ def criar(autor, sala, nome, categoria_id, descricao="", observacoes="", localiz
     # Trava a linha da sala até o commit: dois cadastros ao mesmo tempo não
     # passam juntos do limite nem caem na mesma célula.
     db.session.execute(db.select(Sala.id).where(Sala.id == sala.id).with_for_update())
-    ocupadas = _lugares_ocupados(sala)
+    if nome_em_uso(sala.id, dados["nome"]):
+        return None, {"nome": [MSG_NOME_REPETIDO]}
+    ocupadas = lugares_ocupados(sala)
     if len(ocupadas) >= limite_por_sala():
         return None, {"geral": [msg_limite()]}
     posicao = primeira_celula_livre(sala.largura_m, sala.comprimento_m, ocupadas)
@@ -100,6 +105,16 @@ def editar(autor, equipamento, nome, categoria_id, descricao="", observacoes="",
     dados, erros = _validar(nome, categoria_id, descricao, observacoes, localizacao)
     if erros:
         return erros, None
+
+    # Só confere quando o nome muda. Com a sala travada, ninguém usa o mesmo nome ao mesmo tempo.
+    if dados["nome"].lower() != equipamento.nome.lower():
+        sala_id = equipamento.sala_id
+        db.session.execute(db.select(Sala.id).where(Sala.id == sala_id).with_for_update())
+        if db.session.execute(db.select(Equipamento.sala_id)
+                              .where(Equipamento.id == equipamento.id)).scalar() != sala_id:
+            raise ConflitoDeEstado   # levado para outra sala (ou excluído) enquanto esperávamos
+        if nome_em_uso(sala_id, dados["nome"], ignorar_id=equipamento.id):
+            return {"nome": [MSG_NOME_REPETIDO]}, None
 
     if _tem_arquivo(foto):
         dados["foto"] = imagens.salvar(foto)       # foto nova substitui a antiga
@@ -149,6 +164,15 @@ def perifericos_de(equipamento):
     ).scalars().all()
 
 
+def nome_em_uso(sala_id, nome, ignorar_id=None):
+    """Há outro equipamento ativo com este nome na sala? (ALT-009) Chame com a sala travada."""
+    consulta = db.select(Equipamento.id).where(Equipamento.sala_id == sala_id,
+                                               func.lower(Equipamento.nome) == nome.lower())
+    if ignorar_id is not None:
+        consulta = consulta.where(Equipamento.id != ignorar_id)
+    return db.session.execute(consulta).first() is not None
+
+
 def fora_da_sala(sala, largura, comprimento):
     """Equipamentos ativos da sala cujo ícone não caberia inteiro nas novas medidas
     (RF-006, ALT-005, ALT-008). Vale a mesma regra de mover o equipamento."""
@@ -156,35 +180,38 @@ def fora_da_sala(sala, largura, comprimento):
             if not regras.cabe_na_sala(e.pos_x, e.pos_y, e.tamanho.metros, largura, comprimento)]
 
 
-def primeira_celula_livre(largura, comprimento, ocupadas):
-    """Centro da primeira célula de 0,5 m onde cabe um ícone Pequeno sem cobrir ninguém.
+def primeira_celula_livre(largura, comprimento, ocupadas, lado=TamanhoIcone.PEQUENO.metros):
+    """Centro da primeira célula de 0,5 m onde um ícone com este `lado` cabe sem cobrir ninguém.
 
     `ocupadas`: [(x, y, lado do ícone)] dos equipamentos que já estão na sala.
 
     Percorre linha por linha (y), da esquerda para a direita (x), a partir do canto.
     Devolve (x, y) em metros ou None se a sala estiver cheia (ou for menor que uma célula).
     """
-    meia, lado = CELULA_M / 2, TamanhoIcone.PEQUENO.metros
+    meia = CELULA_M / 2
     colunas = int(Decimal(largura) // CELULA_M)
     linhas = int(Decimal(comprimento) // CELULA_M)
     for j in range(linhas):
         y = meia + CELULA_M * j
         for i in range(colunas):
             x = meia + CELULA_M * i
+            if not regras.cabe_na_sala(x, y, lado, largura, comprimento):
+                continue   # um ícone maior não cabe encostado no canto
             if not any(regras.cobre(x, y, lado, *ocupada) for ocupada in ocupadas):
                 return x, y
     return None
 
 
-# --- Ajudantes ---------------------------------------------------------------------
-
-def _lugares_ocupados(sala):
+def lugares_ocupados(sala):
+    """[(x, y, lado do ícone)] dos equipamentos ativos da sala."""
     linhas = db.session.execute(
         db.select(Equipamento.pos_x, Equipamento.pos_y, Equipamento.tamanho)
         .where(Equipamento.sala_id == sala.id)
     ).all()
     return [(x, y, tamanho.metros) for x, y, tamanho in linhas]
 
+
+# --- Ajudantes ---------------------------------------------------------------------
 
 def _tem_arquivo(foto):
     """O navegador manda um campo vazio quando ninguém escolheu arquivo."""

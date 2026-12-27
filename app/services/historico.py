@@ -84,10 +84,10 @@ def _titulo(registro):
         return f"cadastrou {alvo}", "plus-circle"
     if registro.acao == "EXCLUIR":
         return f"excluiu {alvo}", "trash"
+    if _mudou("equipamento_id", antes, depois):   # só periférico; pode mudar de sala junto
+        return f"transferiu {alvo}", "arrow-left-right"
     if _mudou("sala_id", antes, depois):
         return f"moveu {alvo} para outra sala", "arrow-left-right"
-    if _mudou("equipamento_id", antes, depois):
-        return f"transferiu {alvo}", "arrow-left-right"
     if _mudou("status", antes, depois):
         return f"mudou o status d{alvo}", "activity"
     if _mudou_de_lugar(antes, depois):

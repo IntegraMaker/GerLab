@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Mover {{ equipamento.nome }} para outra sala — GERLab{% endblock %}
+
+{% macro medida(valor) %}{{ ("%.2f"|format(valor)).replace(".", ",") }}{% endmacro %}
+
+{% block conteudo %}
+{# Mover para outra sala (SPEC-05 RF-010; Issue #22). Funciona sem JavaScript. #}
+{% set voltar = url_for('labs.planta', sala_id=equipamento.sala_id, equipamento=equipamento.id) %}
+<form method="post" novalidate class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 560px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Mover para outra sala</h1>
+    <p class="text-body-secondary text-break mb-0"><span class="fw-semibold">{{ equipamento.nome }}</span>
+      está em {{ equipamento.sala.nome }} — {{ equipamento.sala.bloco }}.
+      Os periféricos e o histórico vão junto.</p>
+  </div>
+  {% if erro %}<div class="alert alert-warning mb-0" role="alert" id="erro">{{ erro }}</div>{% endif %}
+
+  {% if salas %}
+    <div>
+      <label class="form-label fw-semibold" for="sala">Sala de destino</label>
+      <select class="form-select" id="sala" name="sala" required {% if erro %}aria-describedby="erro"{% endif %}>
+        <option value="">Escolha…</option>
+        {% for s in salas %}
+          <option value="{{ s.id }}" {% if request.form.get("sala") == s.id|string %}selected{% endif %}>{{ s.nome }} — {{ s.bloco }} ({{ medida(s.largura_m) }} m × {{ medida(s.comprimento_m) }} m)</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if pedir_posicao %}
+      <div class="row g-2">
+        {% for eixo, parede in (("x", "da esquerda"), ("y", "de cima")) %}
+          <div class="col-6">
+            <label class="form-label fw-semibold" for="{{ eixo }}">{{ eixo|upper }} (m)</label>
+            <input class="form-control" id="{{ eixo }}" name="{{ eixo }}" inputmode="decimal" autocomplete="off"
+                   value="{{ request.form.get(eixo, '') }}" aria-describedby="ajuda-{{ eixo }}">
+            <div class="form-text" id="ajuda-{{ eixo }}">A partir da parede {{ parede }}.</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-gerlab fw-bold">Mover</button>
+      <a class="btn btn-outline-secondary" href="{{ voltar }}">Cancelar</a>
+    </div>
+  {% else %}
+    <p class="mb-0">Nenhuma outra sala pode receber este equipamento agora.</p>
+    <div><a class="btn btn-outline-secondary" href="{{ voltar }}">Voltar</a></div>
+  {% endif %}
+</form>
+{% endblock %}

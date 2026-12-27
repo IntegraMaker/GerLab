@@ -252,3 +252,35 @@ A redução era recusada apenas quando o centro ficava fora (x > largura ou y > 
 
 ### Validação
 `tests/test_exclusoes_servico.py` (ícone cortado → recusado, com tamanhos Pequeno e Grande; encostado na parede → aceito; renomear ou aumentar a sala com ícone já cortado → aceito); suíte com 565 testes aprovados em 2026-12-27. Entrega autorizada pelo estudante; sem teste manual registrado.
+
+## ALT-009 — Nome de equipamento único dentro da sala
+- Data: 2026-12-27
+- Solicitante: estudante responsável pelo GERLab
+- Aprovador: estudante responsável pelo GERLab
+- Status: Implementada
+
+### Solicitação original
+"tsmbem pode ocorrer um erro de ter duas maquinas com o mesmo nome caso eu mude de sala"; entre as opções apresentadas, escolheu "nome único dentro de cada sala".
+
+### Justificativa
+Dois equipamentos com o mesmo nome na mesma sala não se distinguem na planta, nas listas nem no histórico.
+
+### Comportamento anterior
+Nenhuma regra impedia nomes repetidos, nem no cadastro nem na mudança de sala.
+
+### Decisão aprovada
+- O nome é único entre os equipamentos ativos da mesma sala, sem diferenciar maiúsculas e sem espaços nas pontas (como o nome da sala no bloco). Em salas diferentes pode repetir. O nome de um equipamento excluído fica livre.
+- Vale ao cadastrar, ao trocar o nome e ao mover para outra sala. Repetido → recusado com aviso, nada muda.
+- Na mudança de sala, o aviso explica que um Administrador precisa trocar um dos nomes (só ele edita equipamentos).
+- Alternativas não escolhidas: nome único no sistema todo; continuar permitindo repetição.
+
+### Impactos
+- SPECs: SPEC-03 RF-007 (nota no §9); SPEC-05 RF-010 (nota no §7). INTENT: nenhum.
+- Decisões técnicas/stack: sem mudança. A conferência é feita com a sala travada, então dois pedidos ao mesmo tempo não passam juntos.
+- Dados e permissões: sem migração e sem mudança na matriz. Repetidos que já existam continuam, e só o nome novo é conferido na edição.
+- Issues e cards: #22 (P-022) ganha o teste 5.
+- Testes: P-022 teste 5 = "nome repetido na sala → recusado ao cadastrar, editar e mover".
+- Pendência: a futura restauração de excluídos precisa considerar esta regra.
+
+### Validação
+Teste 5 da #22: `tests/test_mudar_sala.py` (repetido → recusado ao cadastrar, editar e mover; em outra sala ou com o outro excluído → aceito); suíte com 585 testes aprovados em 2026-12-27. O estudante testou no navegador a recusa ao mover para sala com o mesmo nome.

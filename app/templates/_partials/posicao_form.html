@@ -8,6 +8,7 @@
   <h3 class="small fw-bold text-body-secondary" id="titulo-posicao">Posição e tamanho na planta</h3>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="formulario" value="1">
+  <input type="hidden" name="sala" value="{{ e.sala_id }}">
   <div class="row g-2">
     <div class="col-6">
       <label class="form-label small mb-1" for="posicao-x">X (m)</label>

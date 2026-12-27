@@ -54,3 +54,7 @@ Servidor, Administrador.
 - [Decisão 2026-12-27, Issue #21] **Sobreposição:** os ícones são quadrados e precisa sobrar uma folga de 5 cm entre eles. São recusados quando, na largura e no comprimento ao mesmo tempo, a distância entre os centros é menor que a soma das metades dos lados + 0,05 m. Entre dois Pequenos lado a lado continua 0,5 m; na diagonal a regra ficou mais exigente, para as pontas não se cobrirem. Vale também para a posição automática de equipamento novo.
 - [Decisão 2026-12-27, Issue #21] **Posição livre:** o ícone fica onde foi solto (em centímetros), sem grudar numa grade.
 - [Decisão 2026-12-27, Issue #21] Soltar grava na hora. Teclado: setas movem 10 cm, Enter grava, Esc (ou sair do ícone) cancela. O formulário de X, Y e tamanho fica no painel de detalhes e funciona sem JavaScript.
+- [Decisão 2026-12-27, Issue #22] **Outra sala:** o equipamento vai direto para a primeira célula livre da sala de destino (sem tela de confirmação de X e Y) e a planta de lá é aberta, com ele selecionado, para ajustar arrastando.
+- [Decisão 2026-12-27, Issue #22] O tamanho do ícone é mantido na mudança. Sem célula livre para esse tamanho, nada muda e a tela pede X e Y.
+- *[ALT-009, 2026-12-27]* Mover para uma sala que já tem equipamento ativo com o mesmo nome é recusado com aviso (SPEC-03 §9).
+- [Issue #22] Periférico pode ser transferido para equipamento ativo de qualquer sala ativa. "Chamado e ocorrências acompanham o equipamento" (RF-010) é conferido quando eles existirem (#25 em diante).

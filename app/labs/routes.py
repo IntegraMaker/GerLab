@@ -1,18 +1,19 @@
 """Planta da sala (Issue #18) e histórico do equipamento (Issue #20) — SPEC-04, UC06:
-todos os perfis veem. Mover e mudar o tamanho (Issue #21) — SPEC-05, UC10: Servidor e
-Administrador."""
+todos os perfis veem. Mover, mudar o tamanho (Issue #21), mudar de sala e transferir
+periférico (Issue #22) — SPEC-05, UC10: Servidor e Administrador."""
 from zoneinfo import ZoneInfo
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app.auth.decoradores import exige
+from app.domain.erros import ConflitoDeEstado
 from app.domain.exclusao import INCLUIR_EXCLUIDOS
 from app.domain.icones import CODIGOS
 from app.domain.permissoes import Acao
 from app.extensions import db
 from app.labs import bp
-from app.models import Equipamento, Perfil, Sala, TamanhoIcone
+from app.models import Equipamento, Perfil, Periferico, Sala, TamanhoIcone
 from app.services import equipamentos as servico_equipamentos
 from app.services import historico as servico_historico
 from app.services import layout as servico_layout
@@ -73,6 +74,9 @@ def posicionar(equipamento_id):
     equipamento = servico_layout.travar(equipamento_id)
     if equipamento is None:
         abort(404)
+    # A planta aberta é de outra sala: o equipamento já foi levado de lá (Issue #22).
+    if request.form.get("sala", equipamento.sala_id, type=int) != equipamento.sala_id:
+        raise ConflitoDeEstado
     x, y, tamanho, erro = servico_layout.ler_pedido(
         equipamento, *(request.form.get(campo) for campo in ("x", "y", "tamanho")))
     status = 422 if erro else 409
@@ -110,6 +114,64 @@ def historico(equipamento_id):
         abort(404)
     return render_template("labs/historico.html", equipamento=equipamento,
                            eventos=servico_historico.do_equipamento(equipamento))
+
+
+@bp.route("/equipamentos/<int:equipamento_id>/mudar-sala", methods=["GET", "POST"])
+@exige(Acao.MOVER_EQUIPAMENTOS)
+def mudar_sala(equipamento_id):
+    """Leva o equipamento para outra sala, no primeiro lugar livre, e abre a planta de lá.
+    Só pede X e Y se não houver lugar livre para o tamanho do ícone."""
+    destino_id = request.form.get("sala", type=int)
+    if request.method == "GET" or destino_id is None:
+        equipamento = _equipamento(equipamento_id)
+        if equipamento is None or equipamento.sala.excluido:
+            abort(404)
+        erro = servico_layout.MSG_ESCOLHA_SALA if request.method == "POST" else None
+        return _tela_mudar_sala(equipamento, erro), 422 if erro else 200
+
+    equipamento = servico_layout.travar(equipamento_id, destino_id)
+    if equipamento is None:
+        abort(404)
+    erro, pedir_posicao = servico_layout.mudar_de_sala(
+        current_user, equipamento, destino_id, request.form.get("x", ""), request.form.get("y", ""))
+    if erro:
+        db.session.rollback()   # solta as travas; nada foi mudado
+        return _tela_mudar_sala(equipamento, erro, pedir_posicao), 409
+    db.session.commit()
+    flash(f"“{equipamento.nome}” agora está em {equipamento.sala.nome} ({equipamento.sala.bloco}). "
+          "Se quiser outro lugar, use “Editar layout”.", "success")
+    return redirect(url_for("labs.planta", sala_id=equipamento.sala_id, equipamento=equipamento.id))
+
+
+@bp.route("/perifericos/<int:periferico_id>/transferir", methods=["GET", "POST"])
+@exige(Acao.MOVER_EQUIPAMENTOS)
+def transferir_periferico(periferico_id):
+    """Passa o periférico para outro equipamento, da mesma sala ou de outra."""
+    periferico = db.session.get(Periferico, periferico_id)
+    if periferico is None or periferico.excluido or periferico.equipamento.excluido:
+        abort(404)
+    erro, status = None, 200
+    if request.method == "POST":
+        destino_id = request.form.get("equipamento", type=int)
+        if destino_id is None:
+            erro, status = servico_layout.MSG_ESCOLHA_EQUIPAMENTO, 422
+        else:
+            erro = servico_layout.transferir_periferico(current_user, periferico, destino_id)
+            status = 409
+        if not erro:
+            db.session.commit()
+            novo = periferico.equipamento
+            flash(f"“{periferico.nome}” agora está ligado a “{novo.nome}”.", "success")
+            return redirect(url_for("labs.planta", sala_id=novo.sala_id, equipamento=novo.id))
+        db.session.rollback()
+    return render_template("labs/transferir_periferico.html", periferico=periferico, erro=erro,
+                           grupos=servico_layout.equipamentos_de_destino(periferico)), status
+
+
+def _tela_mudar_sala(equipamento, erro=None, pedir_posicao=False):
+    return render_template("labs/mudar_sala.html", equipamento=equipamento, erro=erro,
+                           pedir_posicao=pedir_posicao,
+                           salas=servico_layout.salas_de_destino(equipamento))
 
 
 def _pagina_planta(sala, detalhes, **extra):

@@ -7,7 +7,8 @@ conferido na rota, pelo @exige.
 Regras:
 - Nome obrigatório (até 60 caracteres) e categoria do tipo PERIFERICO.
 - Vinculado a um equipamento ativo; fica na sala dele. Sem status próprio.
-- Na edição mudam só nome e categoria (o equipamento continua o mesmo).
+- Na edição mudam só nome e categoria. Trocar de equipamento é uma transferência
+  (app/services/layout.py, Issue #22).
 - Excluir (Etapa 3) é lógico (RN-002), depois da tela de confirmação.
 """
 from sqlalchemy import func
@@ -58,7 +59,7 @@ def criar(autor, equipamento, nome, categoria_id):
     periferico = Periferico(equipamento_id=equipamento.id, **dados)
     db.session.add(periferico)
     db.session.flush()   # gera o id para o log
-    registrar_evento(autor, "Periferico", periferico.id, "CRIAR", novo=_foto(periferico))
+    registrar_evento(autor, "Periferico", periferico.id, "CRIAR", novo=retrato(periferico))
     return periferico, {}
 
 
@@ -69,18 +70,18 @@ def editar(autor, periferico, nome, categoria_id):
         return erros
     if all(getattr(periferico, campo) == valor for campo, valor in dados.items()):
         return {}   # nada mudou: nada a registrar
-    antes = _foto(periferico)
+    antes = retrato(periferico)
     for campo, valor in dados.items():
         setattr(periferico, campo, valor)
     registrar_evento(autor, "Periferico", periferico.id, "EDITAR",
-                     anterior=antes, novo=_foto(periferico))
+                     anterior=antes, novo=retrato(periferico))
     return {}
 
 
 def excluir(autor, periferico):
     """Exclusão lógica (RN-002), depois da tela de confirmação."""
     exclusao_id = periferico.excluir(autor)
-    registrar_evento(autor, "Periferico", periferico.id, "EXCLUIR", anterior=_foto(periferico),
+    registrar_evento(autor, "Periferico", periferico.id, "EXCLUIR", anterior=retrato(periferico),
                      novo={"exclusao_id": str(exclusao_id)})
 
 
@@ -107,6 +108,7 @@ def _categoria(categoria_id):
     return categoria
 
 
-def _foto(periferico):
+def retrato(periferico):
+    """Os dados do periférico neste instante, para o log de auditoria."""
     return {"nome": periferico.nome, "categoria_id": periferico.categoria_id,
             "equipamento_id": periferico.equipamento_id}

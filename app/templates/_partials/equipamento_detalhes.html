@@ -4,7 +4,7 @@
   {% set e = detalhes.equipamento %}
   {% set texto, icone, cor = e.rotulo_status %}
   {# O que está gravado: o js/planta.js põe o ícone exatamente aqui. #}
-  <div class="d-flex align-items-center gap-2 mb-2" id="posicao-gravada" data-id="{{ e.id }}"
+  <div class="d-flex align-items-center gap-2 mb-2" id="posicao-gravada" data-id="{{ e.id }}" data-sala="{{ e.sala_id }}"
        data-x="{{ e.pos_x }}" data-y="{{ e.pos_y }}" data-lado="{{ e.tamanho.value }}">
     <i class="bi bi-{{ e.categoria.icone }} fs-3" aria-hidden="true"></i>
     <div class="text-break">
@@ -20,7 +20,11 @@
   {% if detalhes.perifericos %}
     <ul class="list-unstyled mb-3">
       {% for p in detalhes.perifericos %}
-        <li class="text-break"><i class="bi bi-{{ p.categoria.icone }}" aria-hidden="true"></i> {{ p.nome }}</li>
+        <li class="text-break mb-1"><i class="bi bi-{{ p.categoria.icone }}" aria-hidden="true"></i> {{ p.nome }}
+          {% if pode(current_user, Acao.MOVER_EQUIPAMENTOS) %}
+            <a class="small ms-1" href="{{ url_for('labs.transferir_periferico', periferico_id=p.id) }}"
+               aria-label="Transferir {{ p.nome }}">Transferir</a>
+          {% endif %}</li>
       {% endfor %}
     </ul>
   {% else %}
@@ -34,6 +38,10 @@
     {% if pode(current_user, Acao.CONSULTAR_HISTORICO) %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.historico', equipamento_id=e.id) }}">
         <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico</a>
+    {% endif %}
+    {% if pode(current_user, Acao.MOVER_EQUIPAMENTOS) %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.mudar_sala', equipamento_id=e.id) }}">
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Mover para outra sala</a>
     {% endif %}
     {% if pode(current_user, Acao.GERENCIAR_CADASTROS) %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_equipamento', equipamento_id=e.id) }}">Editar</a>

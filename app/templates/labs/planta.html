@@ -45,7 +45,7 @@
       {% endif %}
       {# 1 unidade do viewBox = 1 metro. O navegador amplia sem distorcer. #}
       <div id="planta-area" class="gerlab-planta-area">
-      <svg id="planta" class="gerlab-planta" role="group" tabindex="-1" aria-labelledby="titulo-planta"
+      <svg id="planta" data-sala="{{ sala.id }}" class="gerlab-planta" role="group" tabindex="-1" aria-labelledby="titulo-planta"
            viewBox="0 0 {{ sala.largura_m|float }} {{ sala.comprimento_m|float }}">
         <rect class="piso" width="{{ sala.largura_m|float }}" height="{{ sala.comprimento_m|float }}"/>
         {% for e in equipamentos %}

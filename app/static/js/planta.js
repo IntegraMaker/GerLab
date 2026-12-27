@@ -173,7 +173,7 @@
     marcar(icone);
     htmx.ajax("POST", "/equipamentos/" + id + "/posicao", {
       source: icone, target: "#detalhes", swap: "innerHTML",
-      values: { x: lugar.x.toFixed(2), y: lugar.y.toFixed(2) }
+      values: { x: lugar.x.toFixed(2), y: lugar.y.toFixed(2), sala: planta.dataset.sala }
     }).catch(function () {});   // a falha é tratada em htmx:afterRequest
   }
 
@@ -235,13 +235,17 @@
     if ([200, 403, 409, 422].indexOf(evento.detail.xhr.status) < 0) {   // estes já trazem mensagem
       avisar("Não foi possível gravar. Recarregue a página e tente de novo.");
     }
-    aviso.scrollIntoView({ block: "nearest" });
+    // Conflito ou acesso negado: a mensagem vai para o alto da página (#avisos).
+    var noAlto = evento.detail.xhr.getResponseHeader("HX-Retarget");
+    (noAlto ? document.querySelector(noAlto) : aviso).scrollIntoView({ block: "nearest" });
   });
 
   // O painel sempre diz o que está gravado: o ícone acompanha.
   function acompanharPainel() {
     var gravado = document.getElementById("posicao-gravada");
     var icone = gravado && planta.querySelector('a.equipamento[data-id="' + gravado.dataset.id + '"]');
+    // Levado para outra sala (Issue #22): a posição gravada não vale nesta planta.
+    if (gravado && gravado.dataset.sala !== planta.dataset.sala) return;
     if (!icone || icone === pendente || (arrastado && arrastado.icone === icone)) return;
     icone.dataset.x = gravado.dataset.x;
     icone.dataset.y = gravado.dataset.y;

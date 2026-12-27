@@ -97,6 +97,8 @@
 | Borda: o ícone inteiro precisa caber na sala; sobreposição: ícones quadrados com folga de 5 cm (0,5 m entre dois Pequenos lado a lado) | RF-009; ALT-006; P-021 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #21) |
 | Ao soltar, o ícone fica onde foi solto (em centímetros), sem grade; soltar já grava | RF-009; P-021 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #21) |
 | Teclado: setas movem 10 cm, Enter grava, Esc cancela; formulário de X, Y e tamanho no painel, sem JavaScript | RF-009; P-021 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #21) |
+| Mudar de sala: direto para a primeira célula livre, abrindo a planta de destino; o tamanho do ícone é mantido e, sem lugar livre para ele, a tela pede X e Y | RF-010; P-022 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #22) |
+| Nome de equipamento único entre os ativos da mesma sala, sem diferenciar maiúsculas; vale ao cadastrar, trocar o nome e mover | RF-007, RF-010; ALT-009; P-022 | Decisão (aprovada pelo estudante em 2026-12-27) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
 | Notificações gravadas na mesma transação da ação | RF-020, RF-021; P4-B | Decisão |
@@ -275,7 +277,7 @@ Cada Issue usará o modelo obrigatório do `AGENTS.md` (atividades, validação 
 - Testes: (1) posição válida gravada em metros com log; (2) fora da sala ou sobreposta → recusada, posição mantida; (3) Estudante → 403; (4) formulário de coordenadas funciona sem JS; (5) mudar o tamanho do ícone com espaço livre → gravado com log, e cobrindo vizinho ou saindo da sala → recusado, tamanho mantido; (6) Estudante muda o tamanho → 403 *[ALT-006]*.
 
 **P-022 — Mover entre salas e transferir periférico** (SPEC-05)
-- Testes: (1) equipamento leva periféricos e mantém chamado/histórico; (2) posição livre proposta não sobrepõe; (3) sala no limite ou excluída não é destino; (4) periférico transferido muda de sala.
+- Testes: (1) equipamento leva periféricos e mantém chamado/histórico; (2) posição livre proposta não sobrepõe; (3) sala no limite ou excluída não é destino; (4) periférico transferido muda de sala; (5) nome repetido na sala → recusado ao cadastrar, editar e mover *[ALT-009]*.
 
 **P-023 — Observações formatadas** (SPEC-05)
 - Testes: (1) `<script>` e `javascript:` removidos; (2) > 5.000 caracteres recusado; (3) log guarda a versão anterior.
