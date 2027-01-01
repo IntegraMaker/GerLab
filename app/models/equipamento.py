@@ -1,6 +1,7 @@
 """Modelo Equipamento (SPEC-03 RF-007, §5; Issue #16).
 
-- Nasce VERDE (RF-007). As outras mudanças de status chegam com as SPEC-06/07.
+- Nasce VERDE (RF-007). Depois, só app/domain/transicoes.py muda o status (SPEC-06).
+- `versao` aumenta a cada mudança de status: quem agir vendo a antiga recebe 409 (Issue #24).
 - Posição (pos_x, pos_y) em metros, a partir do canto da sala: x anda na largura,
   y no comprimento. Numeric(5, 2) guarda o valor exato, como as dimensões da sala.
 - `tamanho` é o lado do ícone na planta (ALT-006; Issue #21).
@@ -62,6 +63,7 @@ class Equipamento(ExclusaoLogicaMixin, db.Model):
                         default=TamanhoIcone.PEQUENO)
     status = db.Column(db.Enum(StatusEquipamento, name="status_equipamento"), nullable=False,
                        default=StatusEquipamento.VERDE)
+    versao = db.Column(db.Integer, nullable=False, default=1)
     # Guardado na exclusão, para a futura restauração (SPEC-03 §5).
     status_antes_exclusao = db.Column(db.Enum(StatusEquipamento, name="status_equipamento"),
                                       nullable=True)

@@ -149,7 +149,7 @@ def test_sala_no_limite_excluida_ou_atual_nao_e_destino(app, banco, lab, servido
 
 def test_excluidos_nao_contam_no_limite(app, banco, lab, servidor):
     app.config["SALA_MAX_EQUIPAMENTOS"] = 1
-    equipamentos.excluir(banco.session.execute(banco.select(Usuario)).scalar_one(), lab.srv)
+    equipamentos.excluir(_adm(banco), lab.srv)
     banco.session.commit()
     assert _mudar(servidor, lab.pc1, lab.b).status_code == 302
 
@@ -181,7 +181,7 @@ def test_periferico_transferido_muda_de_sala(banco, lab, servidor):
 
 
 def test_destino_invalido_do_periferico_e_recusado(banco, lab, servidor):
-    equipamentos.excluir(banco.session.execute(banco.select(Usuario)).scalar_one(), lab.srv)
+    equipamentos.excluir(_adm(banco), lab.srv)
     banco.session.commit()
     antes = len(lab.logs())
     url = f"/perifericos/{lab.mouse.id}/transferir"
@@ -194,7 +194,13 @@ def test_destino_invalido_do_periferico_e_recusado(banco, lab, servidor):
 # --- Obrigatório 5: nome único na sala (ALT-009) ------------------------------------------------------------
 
 def _adm(banco):
-    return banco.session.execute(banco.select(Usuario)).scalar_one()
+    """Um Administrador: só ele exclui equipamentos (SPEC-06, T8)."""
+    adm = Usuario(nome="Adm", email="adm@ifpb.edu.br", perfil=Perfil.ADMINISTRADOR,
+                  ativo=True, confirmado=True)
+    adm.definir_senha("Segredo123")
+    banco.session.add(adm)
+    banco.session.flush()
+    return adm
 
 
 def test_mover_para_sala_com_o_mesmo_nome_e_recusado(banco, lab, servidor):

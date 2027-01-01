@@ -100,6 +100,8 @@
 | Mudar de sala: direto para a primeira célula livre, abrindo a planta de destino; o tamanho do ícone é mantido e, sem lugar livre para ele, a tela pede X e Y | RF-010; P-022 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #22) |
 | Observações editadas só em página própria, com botões e prévia; o campo sai dos formulários de sala e equipamento | RF-013; P-023 | Decisão (aprovada pelo estudante em 2026-12-27, Issue #23) |
 | Limpeza com `nh3` ao gravar e de novo ao exibir (textos antigos eram texto simples) | RF-013; P-023 | Decisão técnica (Issue #23) |
+| `Equipamento.versao` só aumenta quando o status muda ou o equipamento é excluído; mover e editar não a alteram | RF-014, RN-003; P-024 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #24) |
+| A descrição da falha (T1) fica só na ocorrência, que pode ser ocultada; o log, imutável, guarda a mudança de status. A justificativa do falso alarme (T2) vai para o log | RF-014, RF-015, RF-031; P-024, P-026 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #24) |
 | Nome de equipamento único entre os ativos da mesma sala, sem diferenciar maiúsculas; vale ao cadastrar, trocar o nome e mover | RF-007, RF-010; ALT-009; P-022 | Decisão (aprovada pelo estudante em 2026-12-27) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |

@@ -66,3 +66,6 @@ Estudante, Servidor, Administrador.
 ## 8. Dependências, dúvidas e pendências
 
 - Depende de: SPEC-01, SPEC-03, SPEC-04, SPEC-08.
+- [Decisão 2027-01-01, Issue #24] O número `versao` do equipamento só aumenta quando o status muda ou o equipamento é excluído: mover ou editar não provoca 409 em quem reporta uma falha.
+- [Decisão 2027-01-01, Issue #24] A descrição da falha (T1) fica só na ocorrência, que o Administrador pode ocultar; o log, que é imutável, guarda apenas a mudança de status. A justificativa do falso alarme (T2) vai para o log (RF-031).
+- [Issue #24] O motor fica em `app/domain/transicoes.py`, ainda sem tela: os botões chegam na P-026 e na P-027, e o cancelamento do chamado ao excluir (T8), na P-033.

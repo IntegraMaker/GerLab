@@ -12,6 +12,10 @@ class ConflitoDeEstado(Exception):
     """
 
 
+class PermissaoNegada(Exception):
+    """O perfil da pessoa não pode fazer esta ação. Vira HTTP 403, sem alterar nada."""
+
+
 class ImagemInvalida(Exception):
     """O arquivo enviado não é um JPG ou PNG de verdade (RF-012). Vira HTTP 400."""
 

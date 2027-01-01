@@ -21,6 +21,7 @@ from flask import current_app
 from sqlalchemy import func
 
 from app.domain import layout as regras
+from app.domain import transicoes
 from app.domain.auditoria import registrar_evento
 from app.domain.erros import ConflitoDeEstado
 from app.extensions import db
@@ -139,11 +140,10 @@ def excluir(autor, equipamento, exclusao_id=None):
     `exclusao_id` vem da sala quando é ela que está sendo excluída (cascata).
     Devolve o exclusao_id usado.
     """
-    # Trava a linha: um periférico cadastrado ao mesmo tempo espera e depois é recusado.
-    db.session.execute(db.select(Equipamento.id).where(Equipamento.id == equipamento.id)
-                       .with_for_update())
+    # T8 (SPEC-06): só Administrador, e só se ainda não foi excluído. Também trava a linha:
+    # um periférico cadastrado ao mesmo tempo espera e depois é recusado.
+    transicoes.preparar_exclusao(autor, equipamento)
     perifericos = perifericos_de(equipamento)
-    equipamento.status_antes_exclusao = equipamento.status
     exclusao_id = equipamento.excluir(autor, exclusao_id)
     registrar_evento(autor, "Equipamento", equipamento.id, "EXCLUIR", anterior=retrato(equipamento),
                      novo={"exclusao_id": str(exclusao_id)})

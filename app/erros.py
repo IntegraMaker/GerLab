@@ -9,7 +9,7 @@ Ficam num lugar só para que toda rota responda do mesmo jeito.
 """
 from flask import current_app, render_template, request
 
-from app.domain.erros import ConflitoDeEstado, ImagemGrandeDemais, ImagemInvalida
+from app.domain.erros import ConflitoDeEstado, ImagemGrandeDemais, ImagemInvalida, PermissaoNegada
 
 
 def _veio_do_htmx():
@@ -28,6 +28,10 @@ def _responder(codigo):
 def registrar_erros(app):
     @app.errorhandler(403)
     def proibido(_erro):
+        return _responder(403)
+
+    @app.errorhandler(PermissaoNegada)
+    def permissao_negada(_erro):
         return _responder(403)
 
     @app.errorhandler(409)
