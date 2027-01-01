@@ -27,8 +27,19 @@
       <li class="list-group-item d-flex align-items-start gap-3">
         <i class="bi bi-{{ evento.icone }} fs-5 text-body-secondary" aria-hidden="true"></i>
         <div class="flex-grow-1 text-break" style="min-width: 0">
-          <div><strong>{{ evento.autor }}</strong> {{ evento.titulo }}</div>
+          <div><strong>{{ evento.autor }}</strong> {{ evento.titulo }}
+            {% if evento.ocorrencia and evento.ocorrencia.excluido %}<span class="badge text-bg-secondary"><i class="bi bi-eye-slash" aria-hidden="true"></i> Oculta</span>{% endif %}</div>
+          {% if evento.ocorrencia %}
+            {% with o = evento.ocorrencia %}
+              {% include "_partials/ocorrencia.html" %}
+              {% if o.excluido %}
+                <div class="small mt-1">Ocultada por {{ o.ocultada_por.nome }} em {{ o.deleted_at|data_hora_local }}.
+                  Justificativa: {{ o.justificativa_ocultacao }}</div>
+              {% endif %}
+            {% endwith %}
+          {% else %}
           <time class="small text-body-secondary" datetime="{{ evento.data_hora.isoformat() }}">{{ evento.data_hora|data_hora_local }}</time>
+          {% endif %}
           {% for m in evento.mudancas %}
             {% if m.longa %}
               <details class="mt-1">

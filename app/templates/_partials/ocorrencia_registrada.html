@@ -1,0 +1,4 @@
+{# Resposta do HTMX: o painel com a ocorrência nova e, "fora de banda", a lista da sala. #}
+<div class="alert alert-success py-2" role="status">Ocorrência registrada.</div>
+{% include "_partials/equipamento_detalhes.html" %}
+<div id="ocorrencias-recentes" hx-swap-oob="innerHTML">{% include "_partials/ocorrencias_recentes.html" %}</div>

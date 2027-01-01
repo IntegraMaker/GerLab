@@ -35,9 +35,18 @@
   <div class="mb-3">{% with texto = e.observacoes %}{% include "_partials/observacao.html" %}{% endwith %}</div>
 
   <h3 class="small fw-bold text-body-secondary mb-1">Última ocorrência</h3>
-  <p class="mb-0">Nenhuma ocorrência registrada.</p>
+  {% if detalhes.ultima_ocorrencia %}
+    {% with o = detalhes.ultima_ocorrencia %}{% include "_partials/ocorrencia.html" %}{% endwith %}
+  {% else %}
+    <p class="mb-0">Nenhuma ocorrência registrada.</p>
+  {% endif %}
 
   <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if pode(current_user, Acao.REGISTRAR_OCORRENCIA) %}
+      {% set url = url_for('labs.nova_ocorrencia', equipamento_id=e.id) %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url }}" hx-get="{{ url }}" hx-target="#detalhes">
+        <i class="bi bi-chat-left-text" aria-hidden="true"></i> Registrar ocorrência</a>
+    {% endif %}
     {% if pode(current_user, Acao.CONSULTAR_HISTORICO) %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('labs.historico', equipamento_id=e.id) }}">
         <i class="bi bi-clock-history" aria-hidden="true"></i> Histórico</a>

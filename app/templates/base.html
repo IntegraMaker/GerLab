@@ -7,8 +7,8 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   {# O HTMX 2 ignora respostas 4xx por padrão. Aqui pedimos que 403 e 409
      também sejam mostradas (o servidor as manda para a área #avisos), e 422
-     (campo inválido no formulário da planta). #}
-  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "40[39]", "swap": true, "error": false}, {"code": "422", "swap": true, "error": false}, {"code": "[45]..", "swap": false, "error": true}]}'>
+     (campo inválido no formulário da planta), e 400 e 413 (foto recusada). #}
+  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "40[39]", "swap": true, "error": false}, {"code": "422", "swap": true, "error": false}, {"code": "4(00|13)", "swap": true, "error": false}, {"code": "[45]..", "swap": false, "error": true}]}'>
   <title>{% block titulo %}GERLab{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">

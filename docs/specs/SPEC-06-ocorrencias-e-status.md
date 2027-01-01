@@ -69,3 +69,6 @@ Estudante, Servidor, Administrador.
 - [Decisão 2027-01-01, Issue #24] O número `versao` do equipamento só aumenta quando o status muda ou o equipamento é excluído: mover ou editar não provoca 409 em quem reporta uma falha.
 - [Decisão 2027-01-01, Issue #24] A descrição da falha (T1) fica só na ocorrência, que o Administrador pode ocultar; o log, que é imutável, guarda apenas a mudança de status. A justificativa do falso alarme (T2) vai para o log (RF-031).
 - [Issue #24] O motor fica em `app/domain/transicoes.py`, ainda sem tela: os botões chegam na P-026 e na P-027, e o cancelamento do chamado ao excluir (T8), na P-033.
+- [Decisão 2027-01-01, Issue #25] Ocorrência oculta: some para Estudante e Servidor, inclusive a foto pelo endereço direto; o Administrador ainda a vê no histórico do equipamento, com a etiqueta "Oculta", quem ocultou e a justificativa (até 500 caracteres). Não há como desfazer a ocultação.
+- [Decisão 2027-01-01, Issue #25] O log de criar e ocultar ocorrência guarda quem, quando e o equipamento, sem o texto nem a justificativa.
+- [Issue #25] "Ocorrências recentes" mostra as 5 mais novas dos equipamentos que estão na sala; todas aparecem no histórico do equipamento. O periférico afetado continua com o nome mesmo depois de excluído.

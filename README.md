@@ -127,6 +127,13 @@ lógica (fica no histórico) e libera o nome no bloco. Criar, editar e excluir f
 auditoria. Equipamentos dentro da sala (e a recusa de diminuir a sala deixando algum de fora)
 chegam na #16.
 
+### Ocorrências
+
+Na planta, escolha um equipamento e use **Registrar ocorrência**: texto obrigatório (até 2.000
+caracteres, `OCORRENCIA_MAX_CARACTERES`), periférico afetado e foto opcionais. Todos os perfis podem
+registrar, e o status do equipamento não muda. O Administrador pode **ocultar** uma ocorrência, com
+justificativa: ela some para os outros perfis e continua, para ele, no histórico do equipamento.
+
 ### Imagens enviadas (fotos)
 
 O serviço `app/services/imagens.py` é usado por todas as telas com foto (a primeira chega na #16).

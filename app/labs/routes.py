@@ -13,7 +13,7 @@ from app.domain import texto_rico
 from app.domain.erros import ConflitoDeEstado
 from app.domain.exclusao import INCLUIR_EXCLUIDOS
 from app.domain.icones import CODIGOS
-from app.domain.permissoes import Acao
+from app.domain.permissoes import Acao, pode
 from app.extensions import db
 from app.labs import bp
 from app.models import Equipamento, Perfil, Periferico, Sala, TamanhoIcone
@@ -21,6 +21,7 @@ from app.services import equipamentos as servico_equipamentos
 from app.services import historico as servico_historico
 from app.services import layout as servico_layout
 from app.services import observacoes as servico_observacoes
+from app.services import ocorrencias as servico_ocorrencias
 from app.services import planta as servico_planta
 
 
@@ -59,11 +60,11 @@ def planta(sala_id):
     pedido = request.args.get("equipamento")
     detalhes = None
     if pedido is not None:
-        equipamento = _equipamento(request.args.get("equipamento", type=int))
+        equipamento = buscar_equipamento(request.args.get("equipamento", type=int))
         if equipamento is not None and equipamento.sala_id != sala.id:
             equipamento = None
         detalhes = servico_planta.detalhar(equipamento)
-    return _pagina_planta(sala, detalhes, mostrar_detalhes=pedido is not None)
+    return pagina_planta(sala, detalhes, mostrar_detalhes=pedido is not None)
 
 
 @bp.get("/equipamentos/<int:equipamento_id>/detalhes")
@@ -73,7 +74,7 @@ def detalhes_equipamento(equipamento_id):
 
     Se o equipamento foi excluído com a planta aberta, o painel avisa (status 200,
     porque o HTMX não mostra respostas 404)."""
-    detalhes = servico_planta.detalhar(_equipamento(equipamento_id))
+    detalhes = servico_planta.detalhar(buscar_equipamento(equipamento_id))
     return render_template("_partials/equipamento_detalhes.html", detalhes=detalhes,
                            tamanhos=TamanhoIcone)
 
@@ -110,7 +111,7 @@ def posicionar(equipamento_id):
                                tamanhos=TamanhoIcone, digitado=digitado, mensagem=mensagem,
                                recusado=bool(erro)), status
     if erro:
-        return _pagina_planta(equipamento.sala, detalhes, mostrar_detalhes=True,
+        return pagina_planta(equipamento.sala, detalhes, mostrar_detalhes=True,
                               digitado=digitado, mensagem=mensagem, recusado=True), status
     flash(mensagem, "success")
     return redirect(url_for("labs.planta", sala_id=equipamento.sala_id, equipamento=equipamento.id))
@@ -127,7 +128,8 @@ def historico(equipamento_id):
                                and current_user.perfil is not Perfil.ADMINISTRADOR):
         abort(404)
     return render_template("labs/historico.html", equipamento=equipamento,
-                           eventos=servico_historico.do_equipamento(equipamento))
+                           eventos=servico_historico.do_equipamento(
+                               equipamento, com_ocultas=pode(current_user, Acao.MODERAR)))
 
 
 @bp.route("/equipamentos/<int:equipamento_id>/mudar-sala", methods=["GET", "POST"])
@@ -137,7 +139,7 @@ def mudar_sala(equipamento_id):
     Só pede X e Y se não houver lugar livre para o tamanho do ícone."""
     destino_id = request.form.get("sala", type=int)
     if request.method == "GET" or destino_id is None:
-        equipamento = _equipamento(equipamento_id)
+        equipamento = buscar_equipamento(equipamento_id)
         if equipamento is None or equipamento.sala.excluido:
             abort(404)
         erro = servico_layout.MSG_ESCOLHA_SALA if request.method == "POST" else None
@@ -194,7 +196,7 @@ def observacoes_sala(sala_id):
 @bp.route("/equipamentos/<int:equipamento_id>/observacoes", methods=["GET", "POST"])
 @exige(Acao.EDITAR_OBSERVACOES)
 def observacoes_equipamento(equipamento_id):
-    equipamento = _equipamento(equipamento_id)
+    equipamento = buscar_equipamento(equipamento_id)
     if equipamento is None or equipamento.sala.excluido:
         abort(404)
     return _editar_observacoes(equipamento, "Equipamento", url_for(
@@ -231,12 +233,13 @@ def _tela_mudar_sala(equipamento, erro=None, pedir_posicao=False):
                            salas=servico_layout.salas_de_destino(equipamento))
 
 
-def _pagina_planta(sala, detalhes, **extra):
+def pagina_planta(sala, detalhes, **extra):
     return render_template("labs/planta.html", sala=sala, detalhes=detalhes, tamanhos=TamanhoIcone,
-                           equipamentos=servico_equipamentos.listar(sala), **extra)
+                           equipamentos=servico_equipamentos.listar(sala),
+                           recentes=servico_ocorrencias.recentes_da_sala(sala), **extra)
 
 
-def _equipamento(equipamento_id):
+def buscar_equipamento(equipamento_id):
     """Equipamento ativo, ou None."""
     if equipamento_id is None:
         return None

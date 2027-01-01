@@ -1,8 +1,8 @@
 """Detalhes de um equipamento na planta (SPEC-04 RF-023; Issue #18). Só leitura."""
 from dataclasses import dataclass
 
-from app.models import Equipamento, StatusEquipamento
-from app.services import equipamentos
+from app.models import Equipamento, Ocorrencia, StatusEquipamento
+from app.services import equipamentos, ocorrencias
 
 
 @dataclass
@@ -10,6 +10,7 @@ class Detalhes:
     equipamento: Equipamento
     perifericos: list
     aguardando_triagem: bool   # mostra "Falha · aguardando triagem" (Decisão P10.4)
+    ultima_ocorrencia: Ocorrencia | None   # a mais nova que não está oculta (Issue #25)
 
 
 def detalhar(equipamento):
@@ -19,7 +20,8 @@ def detalhar(equipamento):
     return Detalhes(equipamento=equipamento,
                     perifericos=equipamentos.perifericos_de(equipamento),
                     aguardando_triagem=(equipamento.status is StatusEquipamento.VERMELHO
-                                        and tem_solicitacao_pendente(equipamento)))
+                                        and tem_solicitacao_pendente(equipamento)),
+                    ultima_ocorrencia=ocorrencias.ultima(equipamento))
 
 
 def tem_solicitacao_pendente(equipamento):

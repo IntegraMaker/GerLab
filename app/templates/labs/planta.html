@@ -99,7 +99,9 @@
 
   <aside class="col-12 col-lg-4 d-flex flex-column gap-3">
     <section id="detalhes" class="card shadow-sm p-3" aria-label="Equipamento selecionado" aria-live="polite">
-      {% if mostrar_detalhes %}
+      {% if nova %}
+        {% include "_partials/ocorrencia_form.html" %}
+      {% elif mostrar_detalhes %}
         {% include "_partials/equipamento_detalhes.html" %}
       {% else %}
         <p class="text-body-secondary mb-0">Escolha um equipamento na planta para ver os detalhes.</p>
@@ -115,7 +117,7 @@
     </section>
     <section class="card shadow-sm p-3" aria-labelledby="titulo-ocorrencias">
       <h2 class="h6 fw-bold" id="titulo-ocorrencias">Ocorrências recentes</h2>
-      <p class="mb-0">Nenhuma ocorrência registrada.</p>
+      <div id="ocorrencias-recentes">{% include "_partials/ocorrencias_recentes.html" %}</div>
     </section>
   </aside>
 </div>

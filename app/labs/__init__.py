@@ -3,4 +3,4 @@ from flask import Blueprint
 
 bp = Blueprint("labs", __name__)
 
-from app.labs import routes  # noqa: E402,F401
+from app.labs import ocorrencias, routes  # noqa: E402,F401

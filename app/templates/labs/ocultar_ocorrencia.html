@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Ocultar ocorrência — GERLab{% endblock %}
+
+{% block conteudo %}
+{# Ocultar ocorrência imprópria ou com dado pessoal (SPEC-06 RF-015; Issue #25). #}
+<form method="post" class="card shadow-sm p-4 mx-auto d-flex flex-column gap-3" style="max-width: 640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1 class="h3 fw-bold mb-0">Ocultar ocorrência</h1>
+  <div class="border rounded p-3">
+    <div class="text-break" style="white-space: pre-line">{{ ocorrencia.texto }}</div>
+    <div class="small text-body-secondary mt-1">{{ ocorrencia.equipamento.nome }} · {{ ocorrencia.autor.nome }} · {{ ocorrencia.criada_em|data_hora_local }}</div>
+  </div>
+  <p class="mb-0">Estudantes e Servidores deixam de ver a ocorrência e a foto dela. Administradores continuam
+    vendo no histórico do equipamento. <strong>Não dá para desfazer.</strong></p>
+  <div>
+    <label class="form-label fw-semibold" for="justificativa">Justificativa</label>
+    <textarea class="form-control{{ ' is-invalid' if erro }}" id="justificativa" name="justificativa" rows="3" required
+              maxlength="{{ maximo }}"{% if erro %} aria-describedby="erro"{% endif %}>{{ digitado }}</textarea>
+    {% if erro %}<div class="invalid-feedback" id="erro">{{ erro }}</div>{% endif %}
+  </div>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger fw-bold">Ocultar</button>
+    <a class="btn btn-outline-secondary" href="{{ voltar }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

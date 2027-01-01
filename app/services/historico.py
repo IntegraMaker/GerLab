@@ -4,8 +4,9 @@ Nada novo é gravado: o histórico é montado a partir do log de auditoria
 (LogEvento), onde cada mudança já foi anotada com autor, data, antes e depois.
 
 Decisões da Issue #20: o mais recente vem primeiro, e os periféricos do
-equipamento também aparecem. Ocorrências, solicitações e chamados entram
-quando essas partes existirem (Issue #25 em diante).
+equipamento também aparecem. As ocorrências vêm da própria tabela, porque o log não
+guarda o texto delas (Issue #25); as ocultas, só para o Administrador. Solicitações e
+chamados entram quando existirem.
 """
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -16,8 +17,9 @@ from sqlalchemy.orm import joinedload
 from app.domain import texto_rico
 from app.domain.exclusao import INCLUIR_EXCLUIDOS
 from app.extensions import db
-from app.models import Categoria, Equipamento, LogEvento, Sala, StatusEquipamento, TamanhoIcone
+from app.models import Categoria, Equipamento, LogEvento, Ocorrencia, Sala, StatusEquipamento, TamanhoIcone
 from app.models.equipamento import ROTULOS_STATUS
+from app.services import ocorrencias
 
 TEXTO_LONGO = 120   # acima disso, a página mostra o texto recolhido
 
@@ -46,10 +48,12 @@ class Evento:
     titulo: str
     icone: str
     mudancas: list = field(default_factory=list)
+    ocorrencia: Ocorrencia | None = None
 
 
-def do_equipamento(equipamento):
-    """Eventos do equipamento e dos seus periféricos, do mais recente ao mais antigo."""
+def do_equipamento(equipamento, com_ocultas=False):
+    """Eventos do equipamento, dos seus periféricos e ocorrências, do mais recente ao mais antigo.
+    `com_ocultas`: inclui as ocorrências ocultas (só para o Administrador)."""
     # O periférico é achado pelo que o log guardou (e não pelo vínculo atual): se um
     # dia ele for para outro equipamento, o que aconteceu aqui continua aqui.
     deste = {"equipamento_id": equipamento.id}
@@ -63,7 +67,11 @@ def do_equipamento(equipamento):
         .order_by(LogEvento.data_hora.desc(), LogEvento.id.desc())
     ).scalars().all()
     nomes = _nomes(registros)
-    return [_evento(registro, nomes) for registro in registros]
+    eventos = [_evento(registro, nomes) for registro in registros]
+    eventos += [Evento(o.criada_em, o.autor.nome, "registrou uma ocorrência", "chat-left-text",
+                       ocorrencia=o)
+                for o in ocorrencias.do_equipamento(equipamento, com_ocultas)]
+    return sorted(eventos, key=lambda evento: evento.data_hora, reverse=True)
 
 
 # --- Ajudantes ---------------------------------------------------------------------

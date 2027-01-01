@@ -1,0 +1,14 @@
+{# Uma ocorrência inteira (variável `o`): painel do equipamento e histórico (Issue #25).
+   É texto simples: o Jinja mostra qualquer marca HTML como texto. O e-mail é só do Administrador. #}
+<div class="text-break" style="white-space: pre-line">{{ o.texto }}</div>
+{% if o.periferico %}<div class="small mt-1">Periférico: {{ o.periferico.nome }}</div>{% endif %}
+{% if o.foto %}
+  <a class="d-inline-block mt-2" href="{{ url_for('main.imagem', nome=o.foto) }}" target="_blank" rel="noopener">
+    <img src="{{ url_for('main.imagem', nome=o.foto) }}" alt="Foto da ocorrência (abre em outra aba)" loading="lazy"
+         class="rounded border" style="width: 96px; height: 96px; object-fit: cover"></a>
+{% endif %}
+<div class="small text-body-secondary mt-1">{{ o.autor.nome }}{% if pode(current_user, Acao.MODERAR) %} ({{ o.autor.email }}){% endif %}
+  · <time datetime="{{ o.criada_em.isoformat() }}">{{ o.criada_em|data_hora_local }}</time></div>
+{% if pode(current_user, Acao.MODERAR) and not o.excluido %}
+  <a class="small" href="{{ url_for('labs.ocultar_ocorrencia', ocorrencia_id=o.id) }}">Ocultar ocorrência</a>
+{% endif %}

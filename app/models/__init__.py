@@ -14,3 +14,4 @@ from app.models.categoria import Categoria, TipoCategoria  # noqa: F401
 from app.models.sala import Sala  # noqa: F401
 from app.models.equipamento import Equipamento, StatusEquipamento, TamanhoIcone  # noqa: F401
 from app.models.periferico import Periferico  # noqa: F401
+from app.models.ocorrencia import Ocorrencia  # noqa: F401

@@ -1,13 +1,14 @@
 from flask import (abort, current_app, jsonify, make_response, render_template, request,
                    send_from_directory)
-from flask_login import login_required
+from flask_login import current_user, login_required
 from sqlalchemy import text
 
+from app.domain.permissoes import Acao, pode
 from app.extensions import db
 from app.main import bp
 from app.models import StatusEquipamento
 from app.models.equipamento import ROTULOS_STATUS
-from app.services import dashboard, imagens
+from app.services import dashboard, imagens, ocorrencias
 
 
 @bp.app_template_filter("rotulo_status")
@@ -56,10 +57,17 @@ def saude():
 @login_required
 def imagem(nome):
     """Mostra uma imagem enviada (RF-012). Só para quem fez login; a pasta fica
-    fora de app/static, então não há outro caminho para chegar ao arquivo."""
+    fora de app/static, então não há outro caminho para chegar ao arquivo.
+    Foto de ocorrência oculta: só o Administrador (Issue #25)."""
     if not imagens.nome_valido(nome):
         abort(404)
+    ocorrencia = ocorrencias.da_foto(nome)
+    if ocorrencia is not None and ocorrencia.excluido and not pode(current_user, Acao.MODERAR):
+        abort(404)
     resposta = send_from_directory(current_app.config["IMAGEM_DIR"], nome)
-    resposta.headers["Cache-Control"] = "private, max-age=3600"   # nunca em cache compartilhado
+    # Nunca em cache compartilhado. A de ocorrência pode ser ocultada a qualquer momento:
+    # o navegador pergunta de novo a cada vez.
+    resposta.headers["Cache-Control"] = "private, max-age=3600" if ocorrencia is None \
+        else "private, no-cache"
     resposta.headers["X-Content-Type-Options"] = "nosniff"
     return resposta

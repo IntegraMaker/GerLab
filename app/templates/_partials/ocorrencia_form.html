@@ -1,0 +1,49 @@
+{# Formulário "Registrar ocorrência", no lugar do painel do equipamento (UC08; Issue #25). #}
+{% set e, erros, digitado = nova.equipamento, nova.erros, nova.digitado %}
+{% set url = url_for('labs.nova_ocorrencia', equipamento_id=e.id) %}
+<form method="post" action="{{ url }}" enctype="multipart/form-data" class="d-flex flex-column gap-3"
+      hx-post="{{ url }}" hx-encoding="multipart/form-data" hx-target="#detalhes"
+      hx-sync="this:drop" hx-disabled-elt="find button[type=submit]">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div>
+    <h2 class="h5 fw-bold mb-0">Registrar ocorrência</h2>
+    <p class="text-body-secondary text-break mb-0">{{ e.nome }}</p>
+  </div>
+
+  <div>
+    <label class="form-label fw-semibold" for="texto">O que aconteceu?</label>
+    <textarea class="form-control{{ ' is-invalid' if erros.texto }}" id="texto" name="texto" rows="4" required
+              maxlength="{{ nova.texto_max }}" aria-describedby="ajuda-texto{{ ' erro-texto' if erros.texto }}">{{ digitado.get("texto", "") }}</textarea>
+    {% if erros.texto %}<div class="invalid-feedback" id="erro-texto">{{ erros.texto }}</div>{% endif %}
+    <div class="form-text" id="ajuda-texto">Não escreva dados pessoais. O status do equipamento não muda.</div>
+  </div>
+
+  {% if nova.perifericos or erros.periferico %}
+    <div>
+      <label class="form-label fw-semibold" for="periferico">Periférico afetado (opcional)</label>
+      <select class="form-select{{ ' is-invalid' if erros.periferico }}" id="periferico" name="periferico"
+              {% if erros.periferico %}aria-describedby="erro-periferico"{% endif %}>
+        <option value="">Nenhum</option>
+        {% for p in nova.perifericos %}
+          <option value="{{ p.id }}"{% if digitado.get("periferico") == p.id|string %} selected{% endif %}>{{ p.nome }}</option>
+        {% endfor %}
+      </select>
+      {% if erros.periferico %}<div class="invalid-feedback" id="erro-periferico">{{ erros.periferico }}</div>{% endif %}
+    </div>
+  {% endif %}
+
+  <div>
+    <label class="form-label fw-semibold" for="foto">Foto (opcional)</label>
+    <input type="file" class="form-control{{ ' is-invalid' if erros.foto }}" id="foto" name="foto"
+           accept="image/jpeg,image/png" aria-describedby="ajuda-foto{{ ' erro-foto' if erros.foto }}">
+    {% if erros.foto %}<div class="invalid-feedback" id="erro-foto">{{ erros.foto }}</div>{% endif %}
+    <div class="form-text" id="ajuda-foto">JPG ou PNG, até {{ nova.imagem_max_mb }} MB.
+      <strong><i class="bi bi-person-x" aria-hidden="true"></i> Não fotografe pessoas</strong> — só o equipamento.</div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-gerlab fw-bold">Registrar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('labs.planta', sala_id=e.sala_id, equipamento=e.id) }}"
+       hx-get="{{ url_for('labs.detalhes_equipamento', equipamento_id=e.id) }}" hx-target="#detalhes">Cancelar</a>
+  </div>
+</form>

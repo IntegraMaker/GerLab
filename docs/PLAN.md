@@ -102,6 +102,10 @@
 | Limpeza com `nh3` ao gravar e de novo ao exibir (textos antigos eram texto simples) | RF-013; P-023 | Decisão técnica (Issue #23) |
 | `Equipamento.versao` só aumenta quando o status muda ou o equipamento é excluído; mover e editar não a alteram | RF-014, RN-003; P-024 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #24) |
 | A descrição da falha (T1) fica só na ocorrência, que pode ser ocultada; o log, imutável, guarda a mudança de status. A justificativa do falso alarme (T2) vai para o log | RF-014, RF-015, RF-031; P-024, P-026 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #24) |
+| Ocorrência oculta: Estudante e Servidor não veem; o Administrador vê só no histórico, com a etiqueta "Oculta" e a justificativa. Não há como desfazer | RF-015; P-025 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #25) |
+| O log de criar e ocultar ocorrência não guarda o texto nem a justificativa, só quem, quando e o equipamento | RF-015, RF-016; P-025 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #25) |
+| "Ocorrências recentes" mostra as 5 mais novas dos equipamentos que estão na sala; a foto de ocorrência oculta só abre para o Administrador | RF-015, RF-023; P-025 | Decisão (aprovada pelo estudante em 2027-01-01, Issue #25) |
+| Justificativa da ocultação com até 500 caracteres | RF-015; P-025 | Decisão técnica (Issue #25) |
 | Nome de equipamento único entre os ativos da mesma sala, sem diferenciar maiúsculas; vale ao cadastrar, trocar o nome e mover | RF-007, RF-010; ALT-009; P-022 | Decisão (aprovada pelo estudante em 2026-12-27) |
 | Tokens com `secrets.token_urlsafe`; banco guarda só SHA-256 | RF-004 | Fonte: plan.md |
 | Imagens validadas e regravadas pelo Pillow sem EXIF, com nome aleatório, num volume fora de `static`, servidas por rota autenticada; `MAX_CONTENT_LENGTH` = 5 MB | RN-005, RF-012 | Fonte: plan.md |
